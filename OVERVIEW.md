@@ -1,350 +1,177 @@
-\# SynapseGateway
+SynapseGateway
+SynapseGateway is a C++ gateway/reverse proxy that enables AI agents to pay for API access via stablecoin transfers (x402 / EIP-3009), prove on-chain identity (ERC-8004), and reach existing backends without modifying application code. It also exposes GET /v1/auth for integration with external ingress/proxies (ext_authz, ForwardAuth, auth_request) and /mcp to expose active routes to agent builders.   
+OVERVIEW.txt
 
-
-
-\*\*SynapseGateway\*\* è un reverse proxy in C++20 che permette agli agenti AI di pagare per l'accesso alle API tramite trasferimenti in stablecoin (x402 / EIP-3009), dimostrare un'identità on-chain (ERC-8004) e raggiungere backend esistenti senza modificare il codice applicativo. Espone inoltre `GET /v1/auth` per l'integrazione con ingress/proxy esterni (`ext\_authz`, ForwardAuth, `auth\_request`) e `/mcp` per esporre le route attive agli agent builder.
-
-
-
-\## Architettura
-
-
-
-```text
-
-&#x20; \[AI Agent]
-
-&#x20;     │  HTTP + x402 Payment / ERC-8004 Identity
-
-&#x20;     ▼
-
+Architecture
+Plaintext
+  [AI Agent]
+      │  HTTP + x402 Payment / ERC-8004 Identity
+      ▼
 ┌───────────────────────────────────────────────────────────┐
-
 │                    SynapseGateway (C++20)                 │
-
 │  ┌─────────────┐  ┌───────────────┐  ┌─────────────────┐  │
-
-│  │ HTTP Router │─▶│ Policy \& Auth │─▶│ GatewayFilter   │  │
-
-│  │ /api/\* /mcp │  │ EIP-3009 /    │  │ (3-phase hook)  │  │
-
+│  │ HTTP Router │─▶│ Policy & Auth │─▶│ GatewayFilter   │  │
+│  │ /api/* /mcp │  │ EIP-3009 /    │  │ (3-phase hook)  │  │
 │  │ /v1/auth    │  │ ERC-8004 /    │  └────────┬────────┘  │
-
 │  └──────┬──────┘  │ Denylist/ACL  │           │           │
-
 │         │         └───────┬───────┘           ▼           │
-
-│         │                 │            \[Backend API]      │
-
+│         │                 │            [Backend API]      │
 │         ▼                 ▼                               │
-
-│  \[Prometheus / OTLP / payment-state.json]                 │
-
+│  [Prometheus / OTLP / payment-state.json]                 │
 └─────────┬─────────────────┬───────────────────────────────┘
+          │                 │ RPC / CREATE2
+          ▼                 ▼
+  [Envoy / Traefik /   [Ethereum, Base, Arbitrum,
+   nginx ingress]       Polygon, BNB Chain]
+   
+OVERVIEW.txt
 
-&#x20;         │                 │ RPC / CREATE2
+When to use vs. when not to use
+When to use	When not to use
+You monetize APIs or tools exposed to autonomous AI agents with stablecoin micropayments (USDC, USDT, EURC) without managing static API keys per individual agent.	Traffic comes only from human users authenticated with web sessions, OAuth/OIDC, or traditional fixed subscriptions.
+You want to verify ERC-8004 reputation or identity thresholds, per-endpoint policies, and prepaid credit (gas_budget_usdc) at the gateway level.	You have no on-chain verification, micropayment, or agentic identity gating requirements, and a simple HTTP rate limiter is enough.
+You need a low-latency C++20 reverse proxy or a centralized auth decision (GET /v1/auth) in front of Envoy, Traefik, or nginx.	You prefer handling payments and identity directly inside the application logic of each individual microservice.
+ 
+OVERVIEW.txt
 
-&#x20;         ▼                 ▼
+Quickstart (in under 2 minutes)
+Quick launch from source with a local example
+Verify the development configuration (does not open ports and does not query RPC nodes):
 
-&#x20; \[Envoy / Traefik /   \[Ethereum, Base, Arbitrum,
-
-&#x20;  nginx ingress]       Polygon, BNB Chain]
-
-
-
-```
-
-
-
-\## Quando usarlo vs. quando no
-
-
-
-| Quando usarlo | Quando no |
-
-| --- | --- |
-
-| Monetizzi API o tool esposti ad agenti AI autonomi con micropagamenti in stablecoin (USDC, USDT, EURC) senza gestire chiavi API statiche per singolo agente. | Il traffico proviene solo da utenti umani autenticati con sessioni web, OAuth/OIDC o abbonamenti fissi tradizionali. |
-
-| Vuoi verificare soglie di reputazione o identità ERC-8004, policy per endpoint e credito prepagato (`gas\_budget\_usdc`) a livello di gateway. | Non hai alcun requisito di verifica on-chain, micropagamento o gating per identità agentica e ti basta un semplice rate limiter HTTP. |
-
-| Hai bisogno di un reverse proxy C++20 a bassa latenza o di una decisione auth centralizzata (`GET /v1/auth`) davanti a Envoy, Traefik o nginx. | Preferisci gestire pagamenti e identità direttamente dentro la logica applicativa del singolo microservizio. |
-
-
-
-\---
-
-
-
-\## Quickstart (in meno di 2 minuti)
-
-
-
-\### Avvio rapido da sorgente con esempio locale
-
-
-
-1\. \*\*Verifica la configurazione di sviluppo\*\* (non apre porte e non interroga nodi RPC):
-
-
-
-```bash
-
+Bash
 ./build/linux-gcc-release/SynapseGateway check config/gateway.dev.toml
+   
+OVERVIEW.txt
 
+Expected output:
 
+Plaintext
+[info] Validating configuration: config/gateway.dev.toml
+[info] CREATE2 collection address: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
+[info] Configuration valid (0 warnings).
+   
+OVERVIEW.txt
 
-```
+Start the gateway locally (writes payment state to data/payment-state.json and handles SIGTERM by draining in-flight requests):
 
-
-
-Output atteso:
-
-
-
-```text
-
-\[info] Validating configuration: config/gateway.dev.toml
-
-\[info] CREATE2 collection address: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
-
-\[info] Configuration valid (0 warnings).
-
-
-
-```
-
-
-
-2\. \*\*Avvia il gateway in locale\*\* (scrive lo stato dei pagamenti in `data/payment-state.json` e gestisce `SIGTERM` con drain delle richieste in corso):
-
-
-
-```bash
-
+Bash
 ./build/linux-gcc-release/SynapseGateway config/gateway.dev.toml
+   
+OVERVIEW.txt
 
+Expected output:
 
+Plaintext
+[info] Starting SynapseGateway v0.3.0
+[info] CREATE2 collection address: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
+[info] Listening on 0.0.0.0:8080
+   
+OVERVIEW.txt
 
-```
+Verify the auth endpoint and MCP route discovery:
 
-
-
-Output atteso:
-
-
-
-```text
-
-\[info] Starting SynapseGateway v0.3.0
-
-\[info] CREATE2 collection address: 0x742d35Cc6634C0532925a3b844Bc454e4438f44e
-
-\[info] Listening on 0.0.0.0:8080
-
-
-
-```
-
-
-
-3\. \*\*Verifica endpoint auth e scoperta route MCP\*\*:
-
-
-
-```bash
-
+Bash
 curl -i http://127.0.0.1:8080/mcp
+   
+OVERVIEW.txt
 
+Expected output:
 
-
-```
-
-
-
-Output atteso:
-
-
-
-```http
-
+HTTP
 HTTP/1.1 200 OK
-
 Content-Type: application/json
 
+{"version":"0.3.0","routes":[{"path_pattern":"/api/v1/.*","price_usdc":0.001,"trust_threshold":0.7}]}
+   
+OVERVIEW.txt
 
+Prerequisites and full build (C++20 + vcpkg)
+C++20 compiler: MSVC 2019 16.11+ / MSVC 2022 (Windows), GCC 10+ or Clang 12+ (Linux), Xcode Command Line Tools / Clang 12+ (macOS).   
+OVERVIEW.txt
 
-{"version":"0.3.0","routes":\[{"path\_pattern":"/api/v1/.\*","price\_usdc":0.001,"trust\_threshold":0.7}]}
+Tools: CMake 3.20+ and vcpkg with VCPKG_ROOT set.   
+OVERVIEW.txt
 
-
-
-```
-
-
-
-\### Prerequisiti e build completa (C++20 + vcpkg)
-
-
-
-\* \*\*Compilatore C++20:\*\* MSVC 2019 16.11+ / MSVC 2022 (Windows), GCC 10+ o Clang 12+ (Linux), Xcode Command Line Tools / Clang 12+ (macOS).
-
-\* \*\*Strumenti:\*\* CMake 3.20+ e `vcpkg` con `VCPKG\_ROOT` impostato.
-
-
-
-```bash
-
-git clone https://github.com/Microsoft/vcpkg.git \&\& cd vcpkg \&\& ./bootstrap-vcpkg.sh
-
-export VCPKG\_ROOT="$(pwd)"
-
+Bash
+git clone https://github.com/Microsoft/vcpkg.git && cd vcpkg && ./bootstrap-vcpkg.sh
+export VCPKG_ROOT="$(pwd)"
 cd -
 
-
-
 chmod +x setup-build.sh
-
 ./setup-build.sh Release
-
 cmake --build --preset linux-gcc-release
-
 ctest --preset linux-gcc-release
+   
+OVERVIEW.txt
 
+(On Windows, use .\bootstrap-vcpkg.bat, .\setup-build.ps1 -BuildType Release, and --preset windows-msvc-release; the executable is located at build/windows-msvc/Release/SynapseGateway.exe.)   
+OVERVIEW.txt
 
+Concrete use case: agent gating and routing to tools/backends
+Imagine an AI agent invoking a search or processing tool exposed on /api/v1/search (price 0.001 USDC, ERC-8004 trust threshold 0.7):   
+OVERVIEW.txt
 
-```
+Auth decision without touching the backend (GET /v1/auth): Envoy (ext_authz), Traefik (ForwardAuth), or nginx (auth_request) query GET /v1/auth with the agent's identity and payment. If the wallet is on the denylist, the identity NFT has not reached the minimum age, or the ERC-8004 score is below threshold, the gateway rejects the call before it reaches the downstream service.
 
+x402 / EIP-3009 payment or prepaid credit: The agent authorizes the transfer via an EIP-712 signature on the AgentGateway domain version 1 or consumes prepaid credit when gas_budget_usdc exceeds the call cost. Beyond USDC (used for EIP-3009 collection and on-chain refunds), a network can accept USDT or EURC with their respective decimals.
 
+Low-overhead execution and observability: Verification completes with sub-100ms latency and throughput up to 1000+ req/s/core, passing through the three phases of GatewayFilter toward the backend, with Prometheus metrics, the data/payment-state.json file, and optional OTLP HTTP JSON span export when opentelemetry_enabled = true and otlp_endpoint is set.   
+OVERVIEW.txt
 
-\*(Su Windows usa `.\\bootstrap-vcpkg.bat`, `.\\setup-build.ps1 -BuildType Release` e `--preset windows-msvc-release`; l'eseguibile si trova in `build/windows-msvc/Release/SynapseGateway.exe`.)\*
+Configuration and core features
+Ini, TOML
+[server]
+listen_address = "0.0.0.0"
+listen_port = 8080
 
+[blockchain]
+payment_wallet_seed = "your-seed-here"
 
-
-\---
-
-
-
-\## Caso d'uso concreto: gating per agenti e routing verso tool/backend
-
-
-
-Immagina un agente AI che invoca un tool di ricerca o elaborazione esposto su `/api/v1/search` (prezzo `0.001` USDC, soglia di fiducia ERC-8004 `0.7`):
-
-
-
-1\. \*\*Decisione auth senza toccare il backend (`GET /v1/auth`):\*\* Envoy (`ext\_authz`), Traefik (`ForwardAuth`) o nginx (`auth\_request`) interrogano `GET /v1/auth` con identità e pagamento dell'agente. Se il wallet è in denylist, l'NFT di identità non ha l'età minima o il punteggio ERC-8004 è sotto soglia, il gateway rifiuta la chiamata prima che raggiunga il servizio a valle.
-
-2\. \*\*Pagamento x402 / EIP-3009 o credito prepagato:\*\* l'agente autorizza il trasferimento tramite firma EIP-712 sul dominio `AgentGateway` versione `1` oppure consuma credito prepagato quando `gas\_budget\_usdc` supera il costo della chiamata. Oltre a USDC (usato per raccolta EIP-3009 e rimborsi on-chain), una rete può accettare USDT o EURC con i rispettivi decimali.
-
-3\. \*\*Esecuzione a basso overhead e osservabilità:\*\* la verifica avviene con latenza sub-100ms e throughput fino a 1000+ req/s/core, passando per le tre fasi di `GatewayFilter` verso il backend, con metriche Prometheus, file `data/payment-state.json` e export opzionale di span OTLP HTTP JSON quando `opentelemetry\_enabled = true` e `otlp\_endpoint` è valorizzato.
-
-
-
-\---
-
-
-
-\## Configurazione e funzionalità principali
-
-
-
-```toml
-
-\[server]
-
-listen\_address = "0.0.0.0"
-
-listen\_port = 8080
-
-
-
-\[blockchain]
-
-payment\_wallet\_seed = "your-seed-here"
-
-
-
-\[\[blockchain.networks]]
-
+[[blockchain.networks]]
 network = "base"
-
-rpc\_url = "https://mainnet.base.org"
-
+rpc_url = "https://mainnet.base.org"
 enabled = true
 
+[[endpoints]]
+path_pattern = "/api/v1/.*"
+price_usdc = 0.001
+trust_threshold = 0.7
+backend_url = "http://localhost:3000"
+   
+OVERVIEW.txt
 
+Supported networks: Ethereum, Base, Arbitrum, Polygon, BNB Chain.
 
-\[\[endpoints]]
+Hot-reloadable TOML policies: wallet denylist, minimum identity token/NFT age, and per-endpoint allowlist.
 
-path\_pattern = "/api/v1/.\*"
+Reference documentation: Dependencies, Deployment, API, Mechanics, Features, and SDKs (C++, Python, TypeScript, Java, C#, Lua).   
+OVERVIEW.txt
 
-price\_usdc = 0.001
-
-trust\_threshold = 0.7
-
-backend\_url = "http://localhost:3000"
-
-
-
-```
-
-
-
-\* \*\*Reti supportate:\*\* Ethereum, Base, Arbitrum, Polygon, BNB Chain.
-
-\* \*\*Policy ricaricabili a caldo con il TOML:\*\* denylist wallet, età minima del token/NFT identità e allowlist per endpoint.
-
-\* \*\*Documentazione di riferimento:\*\* \[Dependencies](https://www.google.com/search?q=DEPENDENCIES.md), \[Deployment](https://www.google.com/search?q=docs/deployment.md), \[API](https://www.google.com/search?q=docs/api.md), \[Funzionamento](https://www.google.com/search?q=docs/funzionamento.md), \[Features](https://www.google.com/search?q=docs/features.md) e \[SDK](https://www.google.com/search?q=sdk/README.md) (C++, Python, TypeScript, Java, C#, Lua).
-
-
-
-\---
-
-
-
-\## Struttura del repository e repo pulito
-
-
-
-```text
-
+Repository structure and clean repo
+Plaintext
 SynapseGateway/
+├── cmake/              # Custom CMake modules
+├── include/gateway/    # Public headers, including SynapseGateway.h
+├── src/                # Implementation (src/SynapseGateway.cpp is the entry point)
+├── tests/              # Unit and integration tests
+├── config/             # Example, dev, and production TOML configurations
+├── deploy/             # systemd units and Prometheus examples
+└── docs/               # API, operations, and deployment
+   
+OVERVIEW.txt
 
-├── cmake/              # Moduli CMake personalizzati
+License, contributions, and repository best practices
+License: The core and SDK are released under GPL-3.0-only (LICENSE.md). For enterprise adoption with permissive requirements or managed support, enterprise distribution, SynapseMFT, and Synapse Firewall, see [https://c-tronik.com/products/](https://c-tronik.com/products/) (C-TRONIK STUDIO).
 
-├── include/gateway/    # Header pubblici, incluso SynapseGateway.h
+Contributions (CONTRIBUTING.md): Explains how to set up the C++20/vcpkg environment, run ctest, and open focused PRs on a single feature or fix.
 
-├── src/                # Implementazione (src/SynapseGateway.cpp è l'entry point)
+Well-structured issues and PRs: In issues, request OS/compiler environment, network/TOML configuration (without seeds or private keys), reproduction steps, and expected vs. actual logs/output; in PRs, specify scope, tests run, and compatibility with the x402 / EIP-712 protocol.   
+OVERVIEW.txt
 
-├── tests/              # Test unitari e di integrazione
+Examples of good first issues:
 
-├── config/             # Configurazioni TOML di esempio, dev e produzione
+Add unit tests for TOML reload of denylist, minimum identity age, and per-endpoint allowlist.
 
-├── deploy/             # Unit systemd ed esempi Prometheus
+Improve error messages in SynapseGateway check for invalid TOML fields or unconfigured token decimals.
 
-└── docs/               # API, operazioni e deployment
-
-
-
-```
-
-
-
-\### Licenza, contributi e buone pratiche per la repository
-
-
-
-\* \*\*Licenza:\*\* il core e l'SDK sono rilasciati sotto \*\*GPL-3.0-only\*\* (\[LICENSE.md](https://www.google.com/search?q=LICENSE.md)). Per l'adozione aziendale con requisiti permissivi o supporto gestito, distribuzione enterprise, SynapseMFT e Synapse Firewall, consulta \[https://c-tronik.com/products/](https://c-tronik.com/products/) (C-TRONIK STUDIO).
-
-\* \*\*Contributi (`CONTRIBUTING.md`):\*\* indica come impostare l'ambiente C++20/vcpkg, eseguire `ctest` e aprire PR mirate su una singola funzionalità o fix.
-
-\* \*\*Issue e PR ben strutturate:\*\* richiedi nelle issue ambiente OS/compilatore, rete/configurazione TOML (senza seed o chiavi private), passi per riprodurre e log/output atteso vs. ottenuto; nelle PR specifica ambito, test eseguiti e compatibilità con il protocollo x402 / EIP-712.
-
-\* \*\*Esempi di `good first issue`:\*\*
-
-\* Aggiungere test unitari per il reload TOML di denylist, età minima identità e allowlist per endpoint.
-
-\* Migliorare i messaggi di errore in `SynapseGateway check` su campi TOML non validi o decimali di token non configurati.
-
-\* Aggiungere un esempio minimale di configurazione nginx `auth\_request` o Traefik `ForwardAuth` verso `GET /v1/auth` in `docs/`.
-
+Add a minimal nginx auth_request or Traefik ForwardAuth configuration example targeting GET /v1/auth in docs/.
