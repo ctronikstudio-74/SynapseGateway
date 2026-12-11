@@ -1,7 +1,9 @@
-# SynapseGateway
+# SynapseGateway is a C++ gateway that lets an AI agent pay for an API with a stablecoin transfer, prove an ERC-8004 identity, and reach the existing backend. 
+The sources and the project are released under GPL-3.0 and open-sources. This is a beta version -  work in progress....
+www.ctronik.com for other info and tools.
 
-Version 0.1.1 alfa version-  SynapseGateway is a C++ reverse proxy that lets an AI agent pay for an API with a stablecoin transfer, prove an ERC-8004 identity, and reach the existing backend. The sources are released under GPL-3.0-only.
 
+SYNAPSE AGENTIC GATEWAY :
 ## Features
 
 - 🚀 **High Performance**: Sub-100ms verification latency, 1000+ req/s/core throughput
