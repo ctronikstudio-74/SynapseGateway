@@ -2,9 +2,14 @@
 
 #include <gtest/gtest.h>
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>
+
+#ifdef _WIN32
+#include <stdlib.h>
+#endif
 
 using gateway::core::ConfigurationManager;
 using gateway::core::Network;
@@ -153,4 +158,48 @@ TEST(ConfigurationParserTest, CheckReportsTheCollectionAddress) {
     EXPECT_TRUE(valid);
     EXPECT_NE(report.find("configuration is valid"), std::string::npos);
     EXPECT_NE(report.find("payment_wallet=0x"), std::string::npos);
+}
+
+TEST(ConfigurationParserTest, RuntimeEnvironmentOverlaysTheBriefVariables) {
+    const std::filesystem::path example =
+        std::filesystem::path(GATEWAY_SOURCE_DIR) / "config" / "gateway.example.toml";
+    auto loaded = ConfigurationManager::loadFromFile(example);
+    ASSERT_TRUE(loaded) << loaded.error();
+#ifdef _WIN32
+    _putenv_s("PORT", "18080");
+    _putenv_s("TARGET_API_URL", "http://backend.example/v1");
+    _putenv_s("MERCHANT_WALLET", "0x2222222222222222222222222222222222222222");
+    _putenv_s("RPC_URL", "https://rpc.example/base");
+    _putenv_s("PRICE_PER_CALL_USDC", "0.02");
+    _putenv_s("MIN_REPUTATION_SCORE", "70");
+#else
+    setenv("PORT", "18080", 1);
+    setenv("TARGET_API_URL", "http://backend.example/v1", 1);
+    setenv("MERCHANT_WALLET", "0x2222222222222222222222222222222222222222", 1);
+    setenv("RPC_URL", "https://rpc.example/base", 1);
+    setenv("PRICE_PER_CALL_USDC", "0.02", 1);
+    setenv("MIN_REPUTATION_SCORE", "70", 1);
+#endif
+    ConfigurationManager::applyRuntimeEnvironment(loaded.value());
+#ifdef _WIN32
+    _putenv_s("PORT", "");
+    _putenv_s("TARGET_API_URL", "");
+    _putenv_s("MERCHANT_WALLET", "");
+    _putenv_s("RPC_URL", "");
+    _putenv_s("PRICE_PER_CALL_USDC", "");
+    _putenv_s("MIN_REPUTATION_SCORE", "");
+#else
+    unsetenv("PORT");
+    unsetenv("TARGET_API_URL");
+    unsetenv("MERCHANT_WALLET");
+    unsetenv("RPC_URL");
+    unsetenv("PRICE_PER_CALL_USDC");
+    unsetenv("MIN_REPUTATION_SCORE");
+#endif
+    EXPECT_EQ(loaded.value().server.listen_port, 18080);
+    EXPECT_EQ(loaded.value().default_endpoint.backend_url, "http://backend.example/v1");
+    EXPECT_EQ(loaded.value().payment_wallet_override, "0x2222222222222222222222222222222222222222");
+    EXPECT_EQ(loaded.value().networks[0].rpc_url, "https://rpc.example/base");
+    EXPECT_DOUBLE_EQ(loaded.value().endpoints[0].price_usdc, 0.02);
+    EXPECT_DOUBLE_EQ(loaded.value().endpoints[0].trust_threshold, 0.70);
 }

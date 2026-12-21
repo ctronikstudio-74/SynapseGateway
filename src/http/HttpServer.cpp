@@ -13,8 +13,16 @@
 #include <atomic>
 #include <cctype>
 #include <chrono>
+#include <condition_variable>
 #include <csignal>
+#include <coroutine>
+#include <deque>
+#include <exception>
+#include <functional>
+#include <mutex>
+#include <thread>
 #include <utility>
+#include <vector>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -70,6 +78,88 @@ drogon::HttpResponsePtr toResponse(const gateway::core::GatewayResponse& result)
     return response;
 }
 
+class WorkPool {
+public:
+    explicit WorkPool(std::size_t threads) {
+        const std::size_t count = threads == 0 ? 1 : threads;
+        workers_.reserve(count);
+        for (std::size_t index = 0; index < count; ++index) {
+            workers_.emplace_back([this] { run(); });
+        }
+    }
+
+    ~WorkPool() {
+        {
+            std::lock_guard lock(mutex_);
+            stop_ = true;
+        }
+        cv_.notify_all();
+        for (std::thread& worker : workers_) {
+            if (worker.joinable()) {
+                worker.join();
+            }
+        }
+    }
+
+    void post(std::function<void()> work) {
+        {
+            std::lock_guard lock(mutex_);
+            queue_.push_back(std::move(work));
+        }
+        cv_.notify_one();
+    }
+
+private:
+    void run() {
+        while (true) {
+            std::function<void()> work;
+            {
+                std::unique_lock lock(mutex_);
+                cv_.wait(lock, [this] { return stop_ || !queue_.empty(); });
+                if (stop_ && queue_.empty()) {
+                    return;
+                }
+                work = std::move(queue_.front());
+                queue_.pop_front();
+            }
+            work();
+        }
+    }
+
+    std::mutex mutex_;
+    std::condition_variable cv_;
+    std::deque<std::function<void()>> queue_;
+    std::vector<std::thread> workers_;
+    bool stop_ = false;
+};
+
+struct HandleAwaiter : drogon::CallbackAwaiter<drogon::HttpResponsePtr> {
+    WorkPool* pool = nullptr;
+    std::function<drogon::HttpResponsePtr()> work;
+
+    void await_suspend(std::coroutine_handle<> handle) {
+        pool->post([this, handle]() {
+            try {
+                setValue(work());
+            } catch (...) {
+                setException(std::current_exception());
+            }
+            handle.resume();
+        });
+    }
+};
+
+std::uint32_t resolveThreads(std::uint32_t threads_in) {
+    if (threads_in >= 2) {
+        return threads_in;
+    }
+    const unsigned detected = std::thread::hardware_concurrency();
+    if (threads_in == 1) {
+        return 2;
+    }
+    return detected < 2 ? 2 : detected;
+}
+
 }  // namespace
 
 struct HttpServer::Impl {
@@ -77,11 +167,16 @@ struct HttpServer::Impl {
     std::string listen_address;
     std::uint16_t port = 0;
     std::uint32_t threads = 2;
+    WorkPool workers;
     std::atomic<bool> signal_stop{false};
     std::atomic<bool> stopping{false};
 
     Impl(gateway::core::GatewayRouter& router_in, std::string address, std::uint16_t port_in, std::uint32_t threads_in)
-        : router(router_in), listen_address(std::move(address)), port(port_in), threads(threads_in < 2 ? 2 : threads_in) {}
+        : router(router_in)
+        , listen_address(std::move(address))
+        , port(port_in)
+        , threads(resolveThreads(threads_in))
+        , workers(threads) {}
 
     drogon::Task<drogon::HttpResponsePtr> handleRequest(drogon::HttpRequestPtr request) {
         gateway::core::ForwardRequest incoming;
@@ -95,7 +190,12 @@ struct HttpServer::Impl {
         for (const auto& header : request->headers()) {
             incoming.headers.push_back(gateway::core::HttpHeader{header.first, header.second});
         }
-        co_return toResponse(router.handle(incoming));
+        HandleAwaiter awaiter;
+        awaiter.pool = &workers;
+        awaiter.work = [this, incoming = std::move(incoming)]() mutable {
+            return toResponse(router.handle(incoming));
+        };
+        co_return co_await awaiter;
     }
 };
 

@@ -12,10 +12,12 @@
 #include <cmath>
 #include <cstdint>
 #include <fstream>
+#include <mutex>
 #include <optional>
 #include <regex>
 #include <sstream>
 #include <stdexcept>
+#include <unordered_map>
 #include <vector>
 
 namespace gateway::core {
@@ -154,9 +156,18 @@ bool amountCoversQuote(double paid_usdc, double quoted_usdc) {
 }
 
 const EndpointConfig& matchEndpoint(const Configuration& config, const std::string& path) {
+    static std::mutex regex_mutex;
+    static std::unordered_map<std::string, std::regex> compiled;
     for (const EndpointConfig& endpoint : config.endpoints) {
         try {
-            if (std::regex_match(path, std::regex(endpoint.path_pattern))) {
+            std::regex matcher;
+            {
+                std::lock_guard lock(regex_mutex);
+                auto [it, inserted] = compiled.try_emplace(endpoint.path_pattern, endpoint.path_pattern);
+                (void)inserted;
+                matcher = it->second;
+            }
+            if (std::regex_match(path, matcher)) {
                 return endpoint;
             }
         } catch (const std::regex_error&) {
@@ -430,11 +441,14 @@ PaymentResponse PaymentProcessor::verifyPayment(const PaymentRequest& request,
 void PaymentProcessor::markRefundable(const std::string& tx_hash,
                                       const std::string& wallet_address,
                                       double amount_usdc,
-                                      const std::string& reason) {
+                                      const std::string& reason,
+                                      std::optional<Network> network) {
     std::lock_guard lock(mutex_);
+    const Network settled = network.value_or(blockchain_->selectOptimalNetwork().value_or(Network::BASE));
     for (auto& refund : refunds_) {
         if (refund.tx_hash == tx_hash) {
             refund.reason = reason;
+            refund.network = settled;
             saveStateUnlocked();
             return;
         }
@@ -444,7 +458,7 @@ void PaymentProcessor::markRefundable(const std::string& tx_hash,
     record.wallet_address = wallet_address;
     record.amount_usdc = amount_usdc;
     record.reason = reason;
-    record.network = blockchain_->selectOptimalNetwork().value_or(Network::BASE);
+    record.network = settled;
     record.refund_requested_at = static_cast<std::uint64_t>(
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count());
     refunds_.push_back(std::move(record));

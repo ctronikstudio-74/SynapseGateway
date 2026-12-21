@@ -71,7 +71,8 @@ public:
     void markRefundable(const std::string& tx_hash,
                         const std::string& wallet_address,
                         double amount_usdc,
-                        const std::string& reason);
+                        const std::string& reason,
+                        std::optional<Network> network = std::nullopt);
     [[nodiscard]] bool processRefund(const std::string& tx_hash,
                                      const std::string& wallet_address,
                                      double gas_fee_usdc);

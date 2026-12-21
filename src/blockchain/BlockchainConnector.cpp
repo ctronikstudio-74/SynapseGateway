@@ -11,6 +11,7 @@
 
 #include <chrono>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace gateway::blockchain {
@@ -67,14 +68,28 @@ std::string decimalLess(const std::string& left, const std::string& right) {
 BlockchainConnector::BlockchainConnector(std::vector<gateway::core::BlockchainNetworkConfig> networks,
                                          std::string wallet_seed,
                                          std::shared_ptr<RpcClient> rpc,
-                                         std::string treasury_private_key)
-    : wallet_seed_(std::move(wallet_seed)), treasury_key_(std::move(treasury_private_key)), rpc_(std::move(rpc)) {
+                                         std::string treasury_private_key,
+                                         std::string erc8004_abi)
+    : wallet_seed_(std::move(wallet_seed))
+    , treasury_key_(std::move(treasury_private_key))
+    , erc8004_abi_(erc8004_abi.empty() ? "mock" : std::move(erc8004_abi))
+    , rpc_(std::move(rpc)) {
     reloadNetworkConfigs(std::move(networks));
 }
 
 void BlockchainConnector::setTreasuryKey(std::string treasury_private_key) {
     std::unique_lock lock(mutex_);
     treasury_key_ = std::move(treasury_private_key);
+}
+
+void BlockchainConnector::setErc8004Abi(std::string erc8004_abi) {
+    std::unique_lock lock(mutex_);
+    erc8004_abi_ = erc8004_abi.empty() ? "mock" : std::move(erc8004_abi);
+}
+
+void BlockchainConnector::setPaymentWalletOverride(std::string payment_wallet) {
+    std::unique_lock lock(mutex_);
+    payment_wallet_override_ = std::move(payment_wallet);
 }
 
 void BlockchainConnector::reloadNetworkConfigs(std::vector<gateway::core::BlockchainNetworkConfig> networks) {
@@ -98,6 +113,12 @@ void BlockchainConnector::initialize() {
 }
 
 std::string BlockchainConnector::paymentWallet() const {
+    {
+        std::shared_lock lock(mutex_);
+        if (!payment_wallet_override_.empty()) {
+            return payment_wallet_override_;
+        }
+    }
     return generateDeterministicWallet(wallet_seed_, gateway::core::Network::BASE);
 }
 
@@ -124,6 +145,9 @@ void BlockchainConnector::closeConnections() {
     closed_.store(true);
     for (auto& entry : networks_) {
         entry.second.healthy = false;
+    }
+    if (rpc_) {
+        rpc_->close();
     }
 }
 
@@ -378,27 +402,56 @@ TxLookup BlockchainConnector::getPaymentTransfer(const std::string& tx_hash,
 }
 
 IdentityLookup BlockchainConnector::getIdentityNFT(const std::string& wallet_address,
-                                                   gateway::core::Network network) {
+                                                   gateway::core::Network network,
+                                                   std::string_view agent_id) {
     if (!supportsNetwork(network)) {
         return IdentityLookup{LookupStatus::Unavailable, std::nullopt};
     }
     try {
         std::string registry;
+        std::string abi;
         {
             std::shared_lock lock(mutex_);
             registry = networks_.at(network).config.identity_registry;
+            abi = erc8004_abi_;
         }
-        const auto balance_data =
-            AbiDecoder::encodeCall("balanceOf(address)", {AbiDecoder::encodeAddress(wallet_address)});
-        const auto balance = ethCall(network, registry, balance_data);
-        if (AbiDecoder::decodeUint64(asString(balance), 0) == 0) {
-            return IdentityLookup{LookupStatus::NotFound, std::nullopt};
+        std::uint64_t token_id = 0;
+        if (!agent_id.empty()) {
+            token_id = std::stoull(std::string(agent_id));
+        } else {
+            const auto balance_data =
+                AbiDecoder::encodeCall("balanceOf(address)", {AbiDecoder::encodeAddress(wallet_address)});
+            const auto balance = ethCall(network, registry, balance_data);
+            if (AbiDecoder::decodeUint64(asString(balance), 0) == 0) {
+                return IdentityLookup{LookupStatus::NotFound, std::nullopt};
+            }
+            const auto token_data = AbiDecoder::encodeCall(
+                "tokenOfOwnerByIndex(address,uint256)",
+                {AbiDecoder::encodeAddress(wallet_address), AbiDecoder::encodeUint256(0)});
+            const auto token = ethCall(network, registry, token_data);
+            token_id = AbiDecoder::decodeUint64(asString(token), 0);
         }
-        const auto token_data = AbiDecoder::encodeCall(
-            "tokenOfOwnerByIndex(address,uint256)",
-            {AbiDecoder::encodeAddress(wallet_address), AbiDecoder::encodeUint256(0)});
-        const auto token = ethCall(network, registry, token_data);
-        const auto token_id = AbiDecoder::decodeUint64(asString(token), 0);
+        if (abi == "standard") {
+            const auto owner_data = AbiDecoder::encodeCall("ownerOf(uint256)", {AbiDecoder::encodeUint256(token_id)});
+            const auto owner = AbiDecoder::decodeAddress(asString(ethCall(network, registry, owner_data)), 0);
+            if (!sameHex(owner, wallet_address)) {
+                return IdentityLookup{LookupStatus::NotFound, std::nullopt};
+            }
+            IdentityNFT nft;
+            nft.token_id = std::to_string(token_id);
+            nft.owner_address = wallet_address;
+            nft.identity_type = "erc8004";
+            nft.registration_timestamp = 0;
+            try {
+                const auto uri_data = AbiDecoder::encodeCall("tokenURI(uint256)", {AbiDecoder::encodeUint256(token_id)});
+                const std::string uri = AbiDecoder::decodeString(asString(ethCall(network, registry, uri_data)), 0);
+                if (!uri.empty()) {
+                    nft.identity_type = uri;
+                }
+            } catch (const std::exception&) {
+            }
+            return IdentityLookup{LookupStatus::Found, std::move(nft)};
+        }
         const auto identity_data =
             AbiDecoder::encodeCall("getIdentityData(uint256)", {AbiDecoder::encodeUint256(token_id)});
         const auto encoded = ethCall(network, registry, identity_data);
@@ -411,15 +464,61 @@ IdentityLookup BlockchainConnector::getIdentityNFT(const std::string& wallet_add
 }
 
 ReputationLookup BlockchainConnector::getReputationData(const std::string& wallet_address,
-                                                        gateway::core::Network network) {
+                                                        gateway::core::Network network,
+                                                        std::string_view agent_id) {
     if (!supportsNetwork(network)) {
         return ReputationLookup{LookupStatus::Unavailable, std::nullopt};
     }
     try {
         std::string registry;
+        std::string abi;
         {
             std::shared_lock lock(mutex_);
             registry = networks_.at(network).config.reputation_registry;
+            abi = erc8004_abi_;
+        }
+        if (abi == "standard") {
+            std::uint64_t token_id = 0;
+            if (!agent_id.empty()) {
+                token_id = std::stoull(std::string(agent_id));
+            } else {
+                const auto identity = getIdentityNFT(wallet_address, network, agent_id);
+                if (identity.status != LookupStatus::Found || !identity.nft) {
+                    return ReputationLookup{identity.status == LookupStatus::Error ? LookupStatus::Error
+                                                                                   : LookupStatus::NotFound,
+                                            std::nullopt};
+                }
+                token_id = std::stoull(identity.nft->token_id);
+            }
+            const auto encoded = ethCall(network, registry, AbiDecoder::encodeGetSummaryCall(token_id));
+            const std::string hex = asString(encoded);
+            const auto count = AbiDecoder::decodeUint64(hex, 0);
+            if (count == 0) {
+                return ReputationLookup{LookupStatus::NotFound, std::nullopt};
+            }
+            const auto raw = AbiDecoder::decodeInt64(hex, 1);
+            const auto decimals = AbiDecoder::decodeUint64(hex, 2);
+            double score = static_cast<double>(raw);
+            for (std::uint64_t index = 0; index < decimals; ++index) {
+                score /= 10.0;
+            }
+            if (score > 1.0) {
+                score /= 100.0;
+            }
+            if (score < 0.0) {
+                score = 0.0;
+            }
+            if (score > 1.0) {
+                score = 1.0;
+            }
+            ReputationData data;
+            data.wallet_address = wallet_address;
+            data.success_rate = score;
+            data.avg_response_time_ms = 0.0;
+            data.feedback_score = score;
+            data.total_requests = count;
+            data.last_updated = 0;
+            return ReputationLookup{LookupStatus::Found, std::move(data)};
         }
         const auto data =
             AbiDecoder::encodeCall("getReputation(address)", {AbiDecoder::encodeAddress(wallet_address)});

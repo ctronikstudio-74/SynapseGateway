@@ -21,11 +21,14 @@ public:
     BlockchainConnector(std::vector<gateway::core::BlockchainNetworkConfig> networks,
                         std::string wallet_seed,
                         std::shared_ptr<RpcClient> rpc,
-                        std::string treasury_private_key = {});
+                        std::string treasury_private_key = {},
+                        std::string erc8004_abi = "mock");
 
     void initialize();
     void reloadNetworkConfigs(std::vector<gateway::core::BlockchainNetworkConfig> networks);
     void setTreasuryKey(std::string treasury_private_key);
+    void setErc8004Abi(std::string erc8004_abi);
+    void setPaymentWalletOverride(std::string payment_wallet);
     void refreshGasFees();
     void refreshHealth();
 
@@ -34,9 +37,11 @@ public:
                                 gateway::core::Network network,
                                 std::string_view payer) override;
     IdentityLookup getIdentityNFT(const std::string& wallet_address,
-                                  gateway::core::Network network) override;
+                                  gateway::core::Network network,
+                                  std::string_view agent_id = {}) override;
     ReputationLookup getReputationData(const std::string& wallet_address,
-                                       gateway::core::Network network) override;
+                                       gateway::core::Network network,
+                                       std::string_view agent_id = {}) override;
     ProofResult verifyProofOfWork(const std::string& wallet_address,
                                   gateway::core::ProofType proof_type,
                                   gateway::core::Network network,
@@ -84,6 +89,8 @@ private:
 
     std::string wallet_seed_;
     std::string treasury_key_;
+    std::string erc8004_abi_ = "mock";
+    std::string payment_wallet_override_;
     std::shared_ptr<RpcClient> rpc_;
     mutable std::shared_mutex mutex_;
     std::map<gateway::core::Network, NetworkState> networks_;

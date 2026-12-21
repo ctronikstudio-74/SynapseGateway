@@ -4,7 +4,9 @@
 #include "gateway/blockchain/hex.h"
 #include "gateway/blockchain/models.h"
 #include "gateway/blockchain/request_signature.h"
+#include "gateway/core/agent_card.h"
 #include "gateway/core/wallet_policy.h"
+#include "gateway/core/x402_adapter.h"
 #include "gateway/monitoring/MetricsCollector.h"
 
 #include <nlohmann/json.hpp>
@@ -12,6 +14,7 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <future>
 #include <initializer_list>
 #include <limits>
 #include <optional>
@@ -103,6 +106,20 @@ std::optional<ForwardRequest> requestFromEdge(const ForwardRequest& incoming) {
     }
     rewritten.decision_only = true;
     return rewritten;
+}
+
+Network requestNetwork(const PaymentProcessor& payment,
+                       const gateway::blockchain::BlockchainQuery& blockchain,
+                       const std::string& reference) {
+    if (!reference.empty()) {
+        if (const auto quote = payment.findQuote(reference)) {
+            try {
+                return NetworkFromString(quote->network);
+            } catch (const std::exception&) {
+            }
+        }
+    }
+    return blockchain.selectOptimalNetwork().value_or(Network::BASE);
 }
 
 std::string toolName(std::string path) {
@@ -230,6 +247,8 @@ void GatewayRouter::applyConfiguration(std::shared_ptr<Configuration> config) {
     if (auto* connector = dynamic_cast<gateway::blockchain::BlockchainConnector*>(blockchain_.get())) {
         connector->reloadNetworkConfigs(config->networks);
         connector->setTreasuryKey(config->treasury_private_key);
+        connector->setErc8004Abi(config->erc8004_abi);
+        connector->setPaymentWalletOverride(config->payment_wallet_override);
     }
     gateway::monitoring::Logger::info("configuration reload applied to in-flight requests");
 }
@@ -321,6 +340,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     };
 
     const auto config = configuration();
+    if (request.method == "GET" && path == "/.well-known/agent-card.json") {
+        return finish(json(200, buildAgentCard(*config, blockchain_->paymentWallet()).dump()), "", 0.0, 0.0);
+    }
     if (request.method == "GET" && path == "/health") {
         std::vector<std::pair<std::string, bool>> networks;
         for (const auto& network : config->networks) {
@@ -447,10 +469,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     payment_request.wallet_address = *wallet;
     payment_request.timestamp_ms = static_cast<std::uint64_t>(
         std::chrono::duration_cast<std::chrono::milliseconds>(current.time_since_epoch()).count());
-    if (const auto tx_hash = headerValue(request.headers, "X-Payment-Tx")) {
-        if (!tx_hash->empty()) {
-            payment_request.tx_hash = *tx_hash;
-        }
+    const PresentedPayment presented = readPresentedPayment(request.headers);
+    if (presented.tx_hash && !presented.tx_hash->empty()) {
+        payment_request.tx_hash = presented.tx_hash;
     }
     if (const auto reference = headerValue(request.headers, "X-Payment-Reference")) {
         payment_request.tx_reference = *reference;
@@ -478,48 +499,29 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         }
     }
 
-    const bool prepaid_mode = endpoint.price_usdc > 0.0 && endpoint.gas_budget_usdc > endpoint.price_usdc;
+    const auto authorization_header = presented.authorization_json;
+    const bool payment_presented =
+        endpoint.price_usdc > 0.0 && (payment_request.tx_hash.has_value() || authorization_header.has_value());
+    Network network = requestNetwork(*payment_, *blockchain_, payment_request.tx_reference);
     bool debited = false;
-    if (prepaid_mode) {
-        if (!payment_->tryDebitPrepaid(*wallet, endpoint.price_usdc)) {
-            nlohmann::json payload = {{"error", "payment required"},
-                                      {"price_usdc", endpoint.price_usdc},
-                                      {"balance_usdc", payment_->prepaidBalance(*wallet)},
-                                      {"top_up", "POST /v1/credits"}};
-            return finish(json(402, payload.dump()), *wallet, endpoint.price_usdc, 0.0);
-        }
-        debited = true;
-    }
-    const auto authorization_header = headerValue(request.headers, "X-Payment-Authorization");
-    if (!debited && endpoint.price_usdc > 0.0 && !payment_request.tx_hash && !authorization_header) {
-        const PaymentResponse quote = payment_->requestPayment(payment_request);
-        nlohmann::json payload = {{"error", "payment required"},
-                                  {"price_usdc", quote.price_usdc.value_or(endpoint.price_usdc)},
-                                  {"payment_wallet", quote.payment_wallet.value_or("")},
-                                  {"network", quote.preferred_network.value_or("")},
-                                  {"transaction_reference", quote.transaction_reference.value_or("")},
-                                  {"expires_at_unix", quote.expires_at_unix.value_or(0)},
-                                  {"payment_header", "X-Payment-Tx"},
-                                  {"quote_header", "X-Payment-Reference"}};
-        if (metrics_) {
-            metrics_->recordPayment(blockchain_->selectOptimalNetwork().value_or(Network::BASE), endpoint.price_usdc,
-                                    false);
-        }
-        return finish(json(402, payload.dump()), *wallet, endpoint.price_usdc, 0.0);
-    }
+    bool payment_verified = false;
 
-    const auto verification_started = now();
-    PaymentResponse verified;
-    if (debited || endpoint.price_usdc == 0.0) {
-        verified.status = PaymentResponse::Status::VERIFIED;
-        verified.message = debited ? "prepaid balance debited" : "zero-price endpoint";
-    } else if (authorization_header) {
-        const nlohmann::json authorization_json = nlohmann::json::parse(*authorization_header, nullptr, false);
-        gateway::blockchain::TransferAuthorization authorization;
-        if (!authorization_json.is_object()) {
-            verified.status = PaymentResponse::Status::INVALID_TRANSACTION;
-            verified.message = "authorization payload is invalid";
-        } else {
+    auto settlePresentedPayment = [&]() -> PaymentResponse {
+        PaymentResponse verified;
+        if (debited || endpoint.price_usdc == 0.0) {
+            verified.status = PaymentResponse::Status::VERIFIED;
+            verified.message = debited ? "prepaid balance debited" : "zero-price endpoint";
+            verified.preferred_network = NetworkToString(network);
+            return verified;
+        }
+        if (authorization_header) {
+            const nlohmann::json authorization_json = nlohmann::json::parse(*authorization_header, nullptr, false);
+            gateway::blockchain::TransferAuthorization authorization;
+            if (!authorization_json.is_object()) {
+                verified.status = PaymentResponse::Status::INVALID_TRANSACTION;
+                verified.message = "authorization payload is invalid";
+                return verified;
+            }
             authorization.from = *wallet;
             authorization.to = authorization_json.value("to", "");
             authorization.value_units = authorization_json.value("value", "");
@@ -528,60 +530,83 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
             authorization.nonce_hex = authorization_json.value("nonce", "");
             authorization.signature_hex = authorization_json.value("signature", "");
             verified = payment_->settleAuthorization(payment_request, authorization, endpoint.price_usdc, current);
+        } else {
+            verified = payment_->verifyPayment(payment_request, endpoint.price_usdc, current);
         }
-    } else {
-        verified = payment_->verifyPayment(payment_request, endpoint.price_usdc, current);
-    }
-    if (verified.settled_tx_hash && !verified.settled_tx_hash->empty()) {
-        payment_request.tx_hash = verified.settled_tx_hash;
-    }
-    if (verified.status != PaymentResponse::Status::VERIFIED) {
-        if (debited) {
-            payment_->creditPrepaid(*wallet, endpoint.price_usdc);
+        if (verified.settled_tx_hash && !verified.settled_tx_hash->empty()) {
+            payment_request.tx_hash = verified.settled_tx_hash;
         }
-        const int status = verified.status == PaymentResponse::Status::REPLAY_DETECTED ? 409 : 402;
-        if (status == 409) {
-            gateway::monitoring::Logger::logSecurityEvent("replay", *wallet, verified.message);
+        if (verified.preferred_network && !verified.preferred_network->empty()) {
+            try {
+                network = NetworkFromString(*verified.preferred_network);
+            } catch (const std::exception&) {
+            }
         }
-        nlohmann::json payload = {{"error", statusText(verified.status)},
-                                  {"detail", verified.message},
-                                  {"price_usdc", verified.price_usdc.value_or(endpoint.price_usdc)},
-                                  {"payment_wallet", verified.payment_wallet.value_or("")}};
-        return finish(json(status, payload.dump()), *wallet, endpoint.price_usdc, 0.0);
-    }
+        return verified;
+    };
 
-    const auto network = blockchain_->selectOptimalNetwork().value_or(Network::BASE);
-    const auto identity = identity_->verifyIdentity(*wallet, network);
-    if (identity.status != IdentityVerificationResult::Status::VERIFIED || !identity.identity_data) {
+    auto releaseSettledPayment = [&](const std::string& reason) {
         if (debited) {
             payment_->creditPrepaid(*wallet, endpoint.price_usdc);
+            debited = false;
+            return;
         }
-        return finish(json(403, nlohmann::json{{"error", "identity verification failed"}, {"detail", identity.message}}.dump()),
-                      *wallet, endpoint.price_usdc, 0.0);
+        const std::string tx_hash = payment_request.tx_hash.value_or("");
+        if (payment_verified && !tx_hash.empty() && endpoint.price_usdc > 0.0) {
+            payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, reason, network);
+        }
+    };
+
+    auto denyAfterPresentedPayment = [&](GatewayResponse response, const std::string& reason, double reputation_score) {
+        if (payment_presented && !payment_verified) {
+            const PaymentResponse verified = settlePresentedPayment();
+            payment_verified = verified.status == PaymentResponse::Status::VERIFIED;
+        }
+        releaseSettledPayment(reason);
+        return finish(std::move(response), *wallet, endpoint.price_usdc, reputation_score);
+    };
+
+    const auto verification_started = now();
+    const auto agent_id = IdentityVerifier::extractAgentId(wallet_source).value_or("");
+    const bool parallel_lookups = config->erc8004_abi != "standard" || !agent_id.empty();
+    IdentityVerificationResult identity;
+    ReputationCheckResult reputation;
+    const auto proof = headerValue(request.headers, "X-Agent-Proof").value_or("");
+    if (parallel_lookups) {
+        auto identity_future = std::async(std::launch::async, [&] {
+            return identity_->verifyIdentity(*wallet, network, agent_id);
+        });
+        auto reputation_future = std::async(std::launch::async, [&] {
+            return reputation_->checkReputation(*wallet, network, path, proof, 0, agent_id);
+        });
+        identity = identity_future.get();
+        reputation = reputation_future.get();
+    } else {
+        identity = identity_->verifyIdentity(*wallet, network, agent_id);
+    }
+    if (identity.status != IdentityVerificationResult::Status::VERIFIED || !identity.identity_data) {
+        gateway::monitoring::Logger::logSecurityEvent("identity_rejected", *wallet, identity.message);
+        return denyAfterPresentedPayment(
+            json(403, nlohmann::json{{"error", "identity verification failed"}, {"detail", identity.message}}.dump()),
+            "identity_verification_failed", 0.0);
     }
     const auto unix_now = static_cast<std::uint64_t>(
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count());
     if (!nftMeetsMinimumAge(identity.identity_data->registration_timestamp, config->wallet_policy.minimum_nft_age_seconds,
                             unix_now)) {
-        if (debited) {
-            payment_->creditPrepaid(*wallet, endpoint.price_usdc);
-        }
-        return finish(json(403, R"({"error":"identity NFT is newer than the minimum age"})"), *wallet, endpoint.price_usdc, 0.0);
+        gateway::monitoring::Logger::logSecurityEvent("identity_rejected", *wallet, "identity NFT is newer than the minimum age");
+        return denyAfterPresentedPayment(json(403, R"({"error":"identity NFT is newer than the minimum age"})"),
+                                         "identity_nft_too_new", 0.0);
     }
 
-    const auto proof = headerValue(request.headers, "X-Agent-Proof").value_or("");
-    const auto reputation = reputation_->checkReputation(*wallet, network, path, proof);
-    if (reputation.status != ReputationCheckResult::Status::APPROVED) {
-        if (debited) {
-            payment_->creditPrepaid(*wallet, endpoint.price_usdc);
-        }
-        return finish(json(403, nlohmann::json{{"error", "reputation check failed"}, {"detail", reputation.message}}.dump()),
-                      *wallet, endpoint.price_usdc, reputation.composite_trust_score);
+    if (!parallel_lookups) {
+        reputation = reputation_->checkReputation(*wallet, network, path, proof, 0, identity.identity_data->token_id);
     }
-    if (metrics_) {
-        const auto verification_elapsed = std::chrono::duration_cast<std::chrono::microseconds>(now() - verification_started);
-        metrics_->recordVerificationLatency("pipeline", verification_elapsed);
-        metrics_->recordPayment(network, endpoint.price_usdc, true);
+    if (reputation.status != ReputationCheckResult::Status::APPROVED) {
+        gateway::monitoring::Logger::logSecurityEvent("reputation_rejected", *wallet, reputation.message);
+        return denyAfterPresentedPayment(
+            json(403, nlohmann::json{{"error", "reputation check failed"}, {"detail", reputation.message}}.dump()),
+            "reputation_check_failed", reputation.composite_trust_score);
     }
     {
         FilterContext context;
@@ -597,11 +622,70 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         }
         const FilterResult filtered = chain.run(context);
         if (!filtered.continue_request) {
-            if (debited) {
-                payment_->creditPrepaid(*wallet, endpoint.price_usdc);
-            }
-            return finish(json(filtered.status, filtered.body), *wallet, endpoint.price_usdc, reputation.composite_trust_score);
+            return denyAfterPresentedPayment(json(filtered.status, filtered.body), "filter_denied",
+                                             reputation.composite_trust_score);
         }
+    }
+
+    const bool prepaid_mode = endpoint.price_usdc > 0.0 && endpoint.gas_budget_usdc > endpoint.price_usdc;
+    if (prepaid_mode) {
+        if (!payment_->tryDebitPrepaid(*wallet, endpoint.price_usdc)) {
+            nlohmann::json payload = {{"error", "payment required"},
+                                      {"price_usdc", endpoint.price_usdc},
+                                      {"balance_usdc", payment_->prepaidBalance(*wallet)},
+                                      {"top_up", "POST /v1/credits"}};
+            return finish(json(402, payload.dump()), *wallet, endpoint.price_usdc, reputation.composite_trust_score);
+        }
+        debited = true;
+    }
+    if (!debited && endpoint.price_usdc > 0.0 && !payment_request.tx_hash && !authorization_header) {
+        const PaymentResponse quote = payment_->requestPayment(payment_request);
+        PaymentChallenge challenge;
+        challenge.price_usdc = quote.price_usdc.value_or(endpoint.price_usdc);
+        challenge.payment_wallet = quote.payment_wallet.value_or("");
+        challenge.network = quote.preferred_network.value_or("");
+        challenge.transaction_reference = quote.transaction_reference.value_or("");
+        challenge.expires_at_unix = quote.expires_at_unix.value_or(0);
+        challenge.resource = path;
+        try {
+            const Network quoted = NetworkFromString(challenge.network);
+            for (const BlockchainNetworkConfig& row : config->networks) {
+                if (row.network == quoted) {
+                    challenge.asset_contract = row.usdc_contract;
+                    challenge.asset_decimals = row.usdc_decimals == 0 ? 6 : row.usdc_decimals;
+                    break;
+                }
+            }
+        } catch (const std::exception&) {
+        }
+        if (metrics_) {
+            metrics_->recordPayment(network, endpoint.price_usdc, false);
+        }
+        auto response = json(402, paymentRequiredBody(challenge).dump());
+        response.headers.push_back(HttpHeader{"PAYMENT-REQUIRED", paymentRequiredHeader(challenge)});
+        return finish(std::move(response), *wallet, endpoint.price_usdc, reputation.composite_trust_score);
+    }
+
+    const PaymentResponse verified = settlePresentedPayment();
+    payment_verified = verified.status == PaymentResponse::Status::VERIFIED;
+    if (!payment_verified) {
+        if (debited) {
+            payment_->creditPrepaid(*wallet, endpoint.price_usdc);
+        }
+        const int status = verified.status == PaymentResponse::Status::REPLAY_DETECTED ? 409 : 402;
+        if (status == 409) {
+            gateway::monitoring::Logger::logSecurityEvent("replay", *wallet, verified.message);
+        }
+        nlohmann::json payload = {{"error", statusText(verified.status)},
+                                  {"detail", verified.message},
+                                  {"price_usdc", verified.price_usdc.value_or(endpoint.price_usdc)},
+                                  {"payment_wallet", verified.payment_wallet.value_or("")}};
+        return finish(json(status, payload.dump()), *wallet, endpoint.price_usdc, reputation.composite_trust_score);
+    }
+    if (metrics_) {
+        const auto verification_elapsed = std::chrono::duration_cast<std::chrono::microseconds>(now() - verification_started);
+        metrics_->recordVerificationLatency("pipeline", verification_elapsed);
+        metrics_->recordPayment(network, endpoint.price_usdc, true);
     }
 
     ForwardRequest outbound;
@@ -633,9 +717,7 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         }
         const FilterResult filtered = chain.run(context);
         if (!filtered.continue_request) {
-            if (debited) {
-                payment_->creditPrepaid(*wallet, endpoint.price_usdc);
-            }
+            releaseSettledPayment("filter_denied");
             return finish(json(filtered.status, filtered.body), *wallet, endpoint.price_usdc, reputation.composite_trust_score);
         }
         for (const HttpHeader& header : context.added_headers) {
@@ -662,7 +744,7 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         if (debited) {
             payment_->creditPrepaid(*wallet, endpoint.price_usdc);
         } else if (!tx_hash.empty()) {
-            payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, "backend_connection_failed");
+            payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, "backend_connection_failed", network);
         }
         if (metrics_) {
             metrics_->recordError("backend_connection");
@@ -674,7 +756,7 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         if (debited) {
             payment_->creditPrepaid(*wallet, endpoint.price_usdc);
         } else if (!tx_hash.empty()) {
-            payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, "backend_timeout");
+            payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, "backend_timeout", network);
         }
         if (metrics_) {
             metrics_->recordError("backend_timeout");
@@ -705,7 +787,7 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     if (backend.status >= 500 && debited) {
         payment_->creditPrepaid(*wallet, endpoint.price_usdc);
     } else if (backend.status >= 500 && !tx_hash.empty()) {
-        payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, "backend_5xx");
+        payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, "backend_5xx", network);
         if (metrics_) {
             metrics_->recordError("backend_5xx");
         }

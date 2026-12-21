@@ -9,6 +9,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <iomanip>
@@ -227,6 +228,18 @@ TEST(GatewayRouterTest, RejectsMissingSignatureWalletAndEnforcesThePipeline) {
     }
     EXPECT_TRUE(billing);
 
+    chain->identity.status = gateway::blockchain::LookupStatus::NotFound;
+    chain->identity.nft.reset();
+    const auto unpaid_without_identity = router.handle(call("GET", "/api/paid", knownAgent(2).address));
+    EXPECT_EQ(unpaid_without_identity.status, 403);
+    chain->identity.status = gateway::blockchain::LookupStatus::Found;
+    gateway::blockchain::IdentityNFT restored_nft;
+    restored_nft.token_id = "7";
+    restored_nft.owner_address = kWallet;
+    restored_nft.identity_type = "agent";
+    restored_nft.registration_timestamp = 10;
+    chain->identity.nft = restored_nft;
+
     const auto unpaid = router.handle(call("GET", "/api/paid", kWallet));
     EXPECT_EQ(unpaid.status, 402);
     EXPECT_NE(unpaid.body.find("0.001"), std::string::npos);
@@ -277,7 +290,8 @@ TEST(GatewayRouterTest, RejectsMissingSignatureWalletAndEnforcesThePipeline) {
     backend->next.kind = gateway::core::ForwardResult::Kind::ConnectionFailed;
     const auto bad_gateway = router.handle(call("POST", "/api/paid", kWallet, "0xdown", reference, expiry));
     EXPECT_EQ(bad_gateway.status, 502);
-    EXPECT_TRUE(payment->findRefund("0xdown").has_value());
+    ASSERT_TRUE(payment->findRefund("0xdown").has_value());
+    EXPECT_EQ(payment->findRefund("0xdown")->network, gateway::core::Network::BASE);
 
     backend->next.kind = gateway::core::ForwardResult::Kind::Timeout;
     const auto timeout = router.handle(call("POST", "/api/paid", kWallet, "0xtimeout", reference, expiry));
@@ -377,4 +391,121 @@ TEST(GatewayRouterTest, EdgeAuthMcpAndFiltersStayOnTheDecisionPath) {
     EXPECT_EQ(denied.status, 403);
     EXPECT_EQ(backend->calls, 0);
     std::filesystem::remove(state);
+}
+
+TEST(GatewayRouterTest, QuoteNetworkAndRefundsFollowARejectedPaidRetry) {
+    gateway::monitoring::Logger::initialize("off");
+    auto chain = std::make_shared<gateway::test::FakeChain>();
+    prime(*chain);
+    auto config = makeConfig();
+    const auto state = std::filesystem::temp_directory_path() / "agentgw-quote-network-state.json";
+    std::filesystem::remove(state);
+    auto payment = std::make_shared<gateway::core::PaymentProcessor>(chain, config, state);
+    auto identity = std::make_shared<gateway::core::IdentityVerifier>(chain);
+    auto reputation = std::make_shared<gateway::core::ReputationChecker>(chain, config);
+    auto backend = std::make_shared<ScriptedBackend>();
+    gateway::core::GatewayRouter router(config, payment, identity, reputation, chain, backend);
+
+    chain->optimal = gateway::core::Network::ARBITRUM;
+    gateway::core::PaymentRequest issued;
+    issued.endpoint_path = "/api/paid";
+    issued.wallet_address = knownAgent(2).address;
+    const auto quote = payment->requestPayment(issued);
+    ASSERT_TRUE(quote.transaction_reference);
+    ASSERT_TRUE(quote.expires_at_unix);
+    EXPECT_EQ(quote.preferred_network.value_or(""), "arbitrum");
+
+    chain->optimal = gateway::core::Network::BASE;
+    gateway::blockchain::AgentRequest signed_request;
+    signed_request.method = "POST";
+    signed_request.path = "/api/paid";
+    signed_request.wallet = knownAgent(2).address;
+    signed_request.quote_reference = *quote.transaction_reference;
+    signed_request.expiry_unix = *quote.expires_at_unix;
+    signed_request.chain_id = gateway::blockchain::chainIdOf(gateway::core::Network::ARBITRUM);
+    signed_request.verifying_contract = kTreasury;
+    const auto signature = gateway::blockchain::signAgentRequest(knownAgent(2).key, signed_request);
+    gateway::core::ForwardRequest paid_request;
+    paid_request.method = "POST";
+    paid_request.target = "/api/paid";
+    paid_request.headers.push_back({"X-Agent-Signature", signature.value_or("")});
+    paid_request.headers.push_back({"X-Agent-Wallet", knownAgent(2).address});
+    paid_request.headers.push_back({"X-Payment-Tx", "0xpaid"});
+    paid_request.headers.push_back({"X-Payment-Reference", *quote.transaction_reference});
+    const auto paid = router.handle(paid_request);
+    EXPECT_EQ(paid.status, 200);
+    ASSERT_TRUE(chain->last_identity_network.has_value());
+    ASSERT_TRUE(chain->last_reputation_network.has_value());
+    ASSERT_TRUE(chain->last_payment_network.has_value());
+    EXPECT_EQ(*chain->last_identity_network, gateway::core::Network::ARBITRUM);
+    EXPECT_EQ(*chain->last_reputation_network, gateway::core::Network::ARBITRUM);
+    EXPECT_EQ(*chain->last_payment_network, gateway::core::Network::ARBITRUM);
+
+    gateway::core::PaymentRequest rejected;
+    rejected.endpoint_path = "/api/paid";
+    rejected.wallet_address = knownAgent(3).address;
+    const auto rejected_quote = payment->requestPayment(rejected);
+    ASSERT_TRUE(rejected_quote.transaction_reference);
+    ASSERT_TRUE(rejected_quote.expires_at_unix);
+    chain->identity.status = gateway::blockchain::LookupStatus::NotFound;
+    chain->identity.nft.reset();
+    const auto forbidden = router.handle(call("POST", "/api/paid", knownAgent(3).address, "0xidentity",
+                                              *rejected_quote.transaction_reference, *rejected_quote.expires_at_unix));
+    EXPECT_EQ(forbidden.status, 403);
+    const auto refund = payment->findRefund("0xidentity");
+    ASSERT_TRUE(refund);
+    EXPECT_EQ(refund->reason, "identity_verification_failed");
+    EXPECT_EQ(refund->network, gateway::core::Network::BASE);
+    std::filesystem::remove(state);
+}
+
+TEST(GatewayRouterTest, AgentCardAndX402ChallengeStayPublicAndCompatible) {
+    gateway::monitoring::Logger::initialize("off");
+    auto chain = std::make_shared<gateway::test::FakeChain>();
+    prime(*chain);
+    auto config = makeConfig();
+    auto payment = std::make_shared<gateway::core::PaymentProcessor>(chain, config, std::filesystem::path{});
+    auto identity = std::make_shared<gateway::core::IdentityVerifier>(chain);
+    auto reputation = std::make_shared<gateway::core::ReputationChecker>(chain, config);
+    auto backend = std::make_shared<ScriptedBackend>();
+    gateway::core::GatewayRouter router(config, payment, identity, reputation, chain, backend);
+
+    gateway::core::ForwardRequest card;
+    card.method = "GET";
+    card.target = "/.well-known/agent-card.json";
+    const auto published = router.handle(card);
+    EXPECT_EQ(published.status, 200);
+    const auto body = nlohmann::json::parse(published.body);
+    EXPECT_EQ(body.at("name").get<std::string>(), "SynapseGateway");
+    EXPECT_TRUE(body.at("x402Support").get<bool>());
+    EXPECT_EQ(body.at("payment_wallet").get<std::string>(), kTreasury);
+
+    const auto unpaid = router.handle(call("GET", "/api/paid", kWallet));
+    EXPECT_EQ(unpaid.status, 402);
+    const auto quote = nlohmann::json::parse(unpaid.body);
+    EXPECT_EQ(quote.at("protocol").get<std::string>(), "x402");
+    EXPECT_EQ(quote.at("asset").get<std::string>(), "USDC");
+    EXPECT_EQ(quote.at("payTo").get<std::string>(), quote.at("payment_wallet").get<std::string>());
+    EXPECT_EQ(quote.at("amount").get<std::string>(), "1000");
+    bool required = false;
+    for (const auto& header : unpaid.headers) {
+        required = required || header.name == "PAYMENT-REQUIRED";
+    }
+    EXPECT_TRUE(required);
+
+    chain->transaction.status = gateway::blockchain::TxStatus::Found;
+    gateway::blockchain::Transaction tx;
+    tx.to_address = kTreasury;
+    tx.from_address = kWallet;
+    tx.value_wei = "1000";
+    tx.is_finalized = true;
+    chain->transaction.transaction = tx;
+    auto paid = call("POST", "/api/paid", kWallet, {}, quote.at("transaction_reference").get<std::string>(),
+                     quote.at("expires_at_unix").get<std::uint64_t>());
+    paid.headers.erase(std::remove_if(paid.headers.begin(), paid.headers.end(),
+                                      [](const gateway::core::HttpHeader& header) { return header.name == "X-Payment-Tx"; }),
+                       paid.headers.end());
+    paid.headers.push_back({"x-402-payment", "0xpaid402"});
+    const auto accepted = router.handle(paid);
+    EXPECT_EQ(accepted.status, 200) << accepted.body;
 }

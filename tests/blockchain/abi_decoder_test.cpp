@@ -9,6 +9,12 @@ using gateway::blockchain::AbiDecoder;
 using gateway::blockchain::hexToDecimal;
 using gateway::blockchain::toHex;
 
+TEST(AbiDecoderTest, StandardSummaryCallHasEmptyDynamicTails) {
+    const auto encoded = AbiDecoder::encodeGetSummaryCall(7);
+    EXPECT_EQ(encoded.substr(0, 10), "0x" + toHex(AbiDecoder::functionSelector("getSummary(uint256,address[],string,string)")));
+    EXPECT_EQ(AbiDecoder::decodeUint64(encoded.substr(10), 0), 7u);
+}
+
 TEST(AbiDecoderTest, BalanceOfSelectorAndHexDecimal) {
     EXPECT_EQ(toHex(AbiDecoder::functionSelector("balanceOf(address)")), "70a08231");
     EXPECT_EQ(hexToDecimal("0xff"), "255");

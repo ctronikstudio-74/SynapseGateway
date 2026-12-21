@@ -2,7 +2,10 @@
 
 #include "gateway/blockchain/blockchain_query.h"
 
+#include <mutex>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace gateway::test {
@@ -21,19 +24,47 @@ public:
     int transaction_queries = 0;
     int identity_queries = 0;
     int reputation_queries = 0;
+    std::optional<gateway::core::Network> last_identity_network;
+    std::optional<gateway::core::Network> last_reputation_network;
+    std::optional<gateway::core::Network> last_payment_network;
+    std::string last_agent_id;
+    mutable std::mutex mutex_;
 
-    gateway::blockchain::TxLookup getTransaction(const std::string&, gateway::core::Network) override {
+    gateway::blockchain::TxLookup getTransaction(const std::string&, gateway::core::Network network) override {
+        std::lock_guard lock(mutex_);
         ++transaction_queries;
+        last_payment_network = network;
         return transaction;
     }
 
-    gateway::blockchain::IdentityLookup getIdentityNFT(const std::string&, gateway::core::Network) override {
+    gateway::blockchain::TxLookup getPaymentTransfer(const std::string& tx_hash,
+                                                    gateway::core::Network network,
+                                                    std::string_view payer) override {
+        (void)tx_hash;
+        (void)payer;
+        std::lock_guard lock(mutex_);
+        ++transaction_queries;
+        last_payment_network = network;
+        return transaction;
+    }
+
+    gateway::blockchain::IdentityLookup getIdentityNFT(const std::string&,
+                                                      gateway::core::Network network,
+                                                      std::string_view agent_id = {}) override {
+        std::lock_guard lock(mutex_);
         ++identity_queries;
+        last_identity_network = network;
+        last_agent_id = std::string(agent_id);
         return identity;
     }
 
-    gateway::blockchain::ReputationLookup getReputationData(const std::string&, gateway::core::Network) override {
+    gateway::blockchain::ReputationLookup getReputationData(const std::string&,
+                                                           gateway::core::Network network,
+                                                           std::string_view agent_id = {}) override {
+        std::lock_guard lock(mutex_);
         ++reputation_queries;
+        last_reputation_network = network;
+        last_agent_id = std::string(agent_id);
         return reputation;
     }
 

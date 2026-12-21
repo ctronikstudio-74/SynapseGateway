@@ -228,7 +228,10 @@ add_library(gateway_core STATIC
     src/core/header_policy.cpp
     src/core/backend_pool.cpp
     src/core/GatewayRouter.cpp
+    src/core/x402_adapter.cpp
+    src/core/agent_card.cpp
     src/http/HttpServer.cpp
+    src/http/health_probe.cpp
 )
 
 target_compile_features(gateway_core PUBLIC cxx_std_20)

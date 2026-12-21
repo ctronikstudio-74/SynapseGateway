@@ -10,12 +10,12 @@
 namespace gateway::core {
 namespace {
 
-std::string cacheKey(Network network, const std::string& wallet) {
+std::string cacheKey(Network network, const std::string& wallet, std::string_view agent_id) {
     std::string lower = wallet;
     for (char& c : lower) {
         c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     }
-    return NetworkToString(network) + ":" + lower;
+    return NetworkToString(network) + ":" + lower + ":" + std::string(agent_id);
 }
 
 }  // namespace
@@ -53,7 +53,8 @@ ReputationCheckResult ReputationChecker::checkReputation(const std::string& wall
                                                          Network network,
                                                          const std::string& endpoint_path,
                                                          const std::string& proof_hex,
-                                                         std::uint64_t now_unix) {
+                                                         std::uint64_t now_unix,
+                                                         std::string_view agent_id) {
     ReputationCheckResult result;
     if (!blockchain_->supportsNetwork(network)) {
         result.status = ReputationCheckResult::Status::VERIFICATION_ERROR;
@@ -62,11 +63,11 @@ ReputationCheckResult ReputationChecker::checkReputation(const std::string& wall
     }
     const std::shared_ptr<Configuration> config = configuration();
     const EndpointConfig& endpoint = matchEndpoint(*config, endpoint_path);
-    const std::string key = cacheKey(network, wallet_address);
+    const std::string key = cacheKey(network, wallet_address, agent_id);
 
     std::optional<gateway::blockchain::ReputationData> reputation = cache_.get(key);
     if (!reputation) {
-        const auto lookup = blockchain_->getReputationData(wallet_address, network);
+        const auto lookup = blockchain_->getReputationData(wallet_address, network, agent_id);
         if (lookup.status == gateway::blockchain::LookupStatus::Error ||
             lookup.status == gateway::blockchain::LookupStatus::Unavailable) {
             result.status = ReputationCheckResult::Status::VERIFICATION_ERROR;

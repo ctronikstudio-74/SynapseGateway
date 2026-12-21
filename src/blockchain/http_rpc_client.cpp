@@ -11,9 +11,12 @@
 
 #include <chrono>
 #include <condition_variable>
+#include <map>
+#include <memory>
 #include <mutex>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 namespace gateway::blockchain {
 namespace {
@@ -94,7 +97,7 @@ private:
 };
 
 template <typename Stream>
-std::string postJson(Stream& stream, const ParsedUrl& url, const std::string& body) {
+std::string postJson(Stream& stream, const ParsedUrl& url, const std::string& body, bool& keep_alive) {
     http::request<http::string_body> request{http::verb::post, url.target, 11};
     request.set(http::field::host, url.host);
     request.set(http::field::content_type, "application/json");
@@ -107,41 +110,45 @@ std::string postJson(Stream& stream, const ParsedUrl& url, const std::string& bo
     beast::flat_buffer buffer;
     http::response<http::string_body> response;
     http::read(stream, buffer, response);
+    keep_alive = response.keep_alive();
     if (response.result_int() >= 400) {
         throw std::runtime_error("RPC HTTP status " + std::to_string(response.result_int()));
     }
     return response.body();
 }
 
-std::string exchangeHttp(net::io_context& ioc, const ParsedUrl& url, const std::string& body) {
-    tcp::resolver resolver(ioc);
+struct HttpSession {
+    net::io_context ioc;
+    std::unique_ptr<beast::tcp_stream> stream;
+};
+
+struct HttpsSession {
+    net::io_context ioc;
+    std::unique_ptr<beast::ssl_stream<beast::tcp_stream>> stream;
+};
+
+std::unique_ptr<HttpSession> openHttp(const ParsedUrl& url) {
+    auto session = std::make_unique<HttpSession>();
+    tcp::resolver resolver(session->ioc);
     const auto endpoints = resolver.resolve(url.host, url.port);
-    beast::tcp_stream stream(ioc);
-    stream.expires_after(std::chrono::seconds(5));
-    stream.connect(endpoints);
-    const std::string response = postJson(stream, url, body);
-    beast::error_code error;
-    stream.socket().shutdown(tcp::socket::shutdown_both, error);
-    return response;
+    session->stream = std::make_unique<beast::tcp_stream>(session->ioc);
+    session->stream->expires_after(std::chrono::seconds(5));
+    session->stream->connect(endpoints);
+    return session;
 }
 
-std::string exchangeHttps(net::io_context& ioc,
-                          ssl::context& ssl_context,
-                          const ParsedUrl& url,
-                          const std::string& body) {
-    tcp::resolver resolver(ioc);
+std::unique_ptr<HttpsSession> openHttps(ssl::context& ssl_context, const ParsedUrl& url) {
+    auto session = std::make_unique<HttpsSession>();
+    tcp::resolver resolver(session->ioc);
     const auto endpoints = resolver.resolve(url.host, url.port);
-    beast::ssl_stream<beast::tcp_stream> stream(ioc, ssl_context);
-    if (!SSL_set_tlsext_host_name(stream.native_handle(), url.host.c_str())) {
+    session->stream = std::make_unique<beast::ssl_stream<beast::tcp_stream>>(session->ioc, ssl_context);
+    if (!SSL_set_tlsext_host_name(session->stream->native_handle(), url.host.c_str())) {
         throw std::runtime_error("failed to set TLS server name");
     }
-    beast::get_lowest_layer(stream).expires_after(std::chrono::seconds(5));
-    beast::get_lowest_layer(stream).connect(endpoints);
-    stream.handshake(ssl::stream_base::client);
-    const std::string response = postJson(stream, url, body);
-    beast::error_code error;
-    stream.shutdown(error);
-    return response;
+    beast::get_lowest_layer(*session->stream).expires_after(std::chrono::seconds(5));
+    beast::get_lowest_layer(*session->stream).connect(endpoints);
+    session->stream->handshake(ssl::stream_base::client);
+    return session;
 }
 
 std::string exchangeWebSocket(net::io_context& ioc, const ParsedUrl& url, const std::string& body, bool tls,
@@ -189,42 +196,112 @@ nlohmann::json parseResult(const std::string& body) {
 
 }  // namespace
 
-HttpRpcClient::HttpRpcClient(std::size_t pool_size) : pool_size_(pool_size == 0 ? 1 : pool_size) {}
+struct HttpRpcClient::Impl {
+    std::mutex pool_mutex;
+    std::condition_variable pool_cv;
+    std::size_t in_use = 0;
+    ssl::context ssl_context{ssl::context::tls_client};
+    std::mutex idle_mutex;
+    std::map<std::string, std::vector<std::unique_ptr<HttpSession>>> http_idle;
+    std::map<std::string, std::vector<std::unique_ptr<HttpsSession>>> https_idle;
+    bool closed = false;
+
+    Impl() {
+        ssl_context.set_default_verify_paths();
+        ssl_context.set_verify_mode(ssl::verify_peer);
+        SSL_CTX_set_session_cache_mode(ssl_context.native_handle(), SSL_SESS_CACHE_CLIENT);
+    }
+};
+
+HttpRpcClient::HttpRpcClient(std::size_t pool_size)
+    : pool_size_(pool_size == 0 ? 1 : pool_size), impl_(std::make_unique<Impl>()) {}
+
+HttpRpcClient::~HttpRpcClient() {
+    close();
+}
+
+void HttpRpcClient::close() {
+    std::lock_guard lock(impl_->idle_mutex);
+    impl_->closed = true;
+    impl_->http_idle.clear();
+    impl_->https_idle.clear();
+}
 
 nlohmann::json HttpRpcClient::call(const std::string& rpc_url,
                                    const std::string& method,
                                    const nlohmann::json& params) {
-    static std::mutex pool_mutex;
-    static std::condition_variable pool_cv;
-    static std::size_t in_use = 0;
-    static ssl::context ssl_context{ssl::context::tls_client};
-
-    static const bool kSslReady = [] {
-        ssl_context.set_default_verify_paths();
-        ssl_context.set_verify_mode(ssl::verify_peer);
-        SSL_CTX_set_session_cache_mode(ssl_context.native_handle(), SSL_SESS_CACHE_CLIENT);
-        return true;
-    }();
-    (void)kSslReady;
-
     const ParsedUrl url = parseUrl(rpc_url);
     nlohmann::json request = {{"jsonrpc", "2.0"}, {"id", 1}, {"method", method}, {"params", params}};
     const std::string payload = request.dump();
 
-    PoolGuard guard(pool_mutex, pool_cv, in_use, pool_size_);
+    PoolGuard guard(impl_->pool_mutex, impl_->pool_cv, impl_->in_use, pool_size_);
     std::exception_ptr failure;
     for (int attempt = 0; attempt < 2; ++attempt) {
         try {
-            net::io_context ioc;
             std::string body;
             if (url.scheme == "https") {
-                body = exchangeHttps(ioc, ssl_context, url, payload);
+                std::unique_ptr<HttpsSession> session;
+                {
+                    std::lock_guard lock(impl_->idle_mutex);
+                    if (impl_->closed) {
+                        throw std::runtime_error("RPC client is closed");
+                    }
+                    auto& idle = impl_->https_idle[rpc_url];
+                    if (!idle.empty()) {
+                        session = std::move(idle.back());
+                        idle.pop_back();
+                    }
+                }
+                if (!session) {
+                    session = openHttps(impl_->ssl_context, url);
+                }
+                bool keep_alive = false;
+                try {
+                    beast::get_lowest_layer(*session->stream).expires_after(std::chrono::seconds(5));
+                    body = postJson(*session->stream, url, payload, keep_alive);
+                } catch (...) {
+                    session.reset();
+                    throw;
+                }
+                if (keep_alive) {
+                    std::lock_guard lock(impl_->idle_mutex);
+                    if (!impl_->closed) {
+                        impl_->https_idle[rpc_url].push_back(std::move(session));
+                    }
+                }
             } else if (url.scheme == "http") {
-                body = exchangeHttp(ioc, url, payload);
-            } else if (url.scheme == "ws") {
-                body = exchangeWebSocket(ioc, url, payload, false, ssl_context);
-            } else if (url.scheme == "wss") {
-                body = exchangeWebSocket(ioc, url, payload, true, ssl_context);
+                std::unique_ptr<HttpSession> session;
+                {
+                    std::lock_guard lock(impl_->idle_mutex);
+                    if (impl_->closed) {
+                        throw std::runtime_error("RPC client is closed");
+                    }
+                    auto& idle = impl_->http_idle[rpc_url];
+                    if (!idle.empty()) {
+                        session = std::move(idle.back());
+                        idle.pop_back();
+                    }
+                }
+                if (!session) {
+                    session = openHttp(url);
+                }
+                bool keep_alive = false;
+                try {
+                    session->stream->expires_after(std::chrono::seconds(5));
+                    body = postJson(*session->stream, url, payload, keep_alive);
+                } catch (...) {
+                    session.reset();
+                    throw;
+                }
+                if (keep_alive) {
+                    std::lock_guard lock(impl_->idle_mutex);
+                    if (!impl_->closed) {
+                        impl_->http_idle[rpc_url].push_back(std::move(session));
+                    }
+                }
+            } else if (url.scheme == "ws" || url.scheme == "wss") {
+                net::io_context ioc;
+                body = exchangeWebSocket(ioc, url, payload, url.scheme == "wss", impl_->ssl_context);
             } else {
                 throw std::runtime_error("unsupported RPC scheme: " + url.scheme);
             }

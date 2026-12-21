@@ -1,6 +1,6 @@
 # SynapseGateway 0.3.0
 
-SynapseGateway is a C++20 reverse proxy for APIs called by autonomous agents. It answers HTTP 402 until the agent pays with a configured stablecoin, checks an ERC-8004 identity and reputation, then forwards the call to an existing backend. It is not a general-purpose API gateway. Kong, Envoy, and Tyk remain the right tools for routing, plugins, and a fleet of upstreams. This process is the payment and identity decision in front of one backend per route.
+SynapseGateway is a C++20 reverse proxy for APIs called by autonomous agents. It checks an ERC-8004 identity and reputation, answers HTTP 402 until the agent pays with a configured stablecoin, then forwards the call to an existing backend. It is not a general-purpose API gateway. Kong, Envoy, and Tyk remain the right tools for routing, plugins, and a fleet of upstreams. This process is the payment and identity decision in front of one backend per route.
 
 The sources are GPL-3.0-only. The executable is `SynapseGateway`. The EIP-712 domain signed by agents is `AgentGateway` version `1`. That string is the signature domain. Renaming it would invalidate signatures already issued.
 
@@ -22,24 +22,24 @@ On startup the process derives the collection address with CREATE2 from `payment
 
 ## Request path
 
-`GET /health`, `GET /mcp`, and `POST /mcp` do not require a signature. Health returns 200 only when every enabled network is healthy, otherwise 503 with a per-network detail. `GET` or `POST /v1/auth` reads the original method and URI from the edge-proxy headers and then follows the list below. That path never calls the backend.
+`GET /health`, `GET /.well-known/agent-card.json`, `GET /mcp`, and `POST /mcp` do not require a signature. Health returns 200 only when every enabled network is healthy, otherwise 503 with a per-network detail. `GET` or `POST /v1/auth` reads the original method and URI from the edge-proxy headers and then follows the list below. That path never calls the backend.
 
 Every protected request follows this order.
 
 1. **Signature.** `X-Agent-Signature` is an EIP-712 signature over method, path, body hash, wallet, quote reference, and quote expiry. The domain is `AgentGateway` version `1`, the chain id is the quote network, and the verifying contract is the CREATE2 collection address. If recovery does not match the wallet, the process calls `isValidSignature` (ERC-1271) and accepts the magic value `0x1626ba7e`. Anything else is 401.
-2. **Wallet.** The address comes from `X-Agent-Wallet`, `X-Wallet-Address`, or `X-Payment-Wallet`. It must be `0x` plus 40 hex digits.
+2. **Wallet.** The address comes from `X-Agent-Wallet`, `X-Wallet-Address`, `X-Payment-Wallet`, or `x-agent-id` when that header is an address. It must be `0x` plus 40 hex digits. A decimal `x-agent-id` is the identity token id.
 3. **Denylist.** A wallet in `[wallet_policy].denylist` is 403 before payment, refunds, or credits.
 4. **Refunds and credit.** `POST /v1/refunds` and `POST /v1/credits` are handled here.
 5. **Route.** The path is matched against `[[endpoints]]` regular expressions. Otherwise `[default_endpoint]` applies.
 6. **Rate limit.** A 60-second window per wallet. Over the limit the response is 429 with `Retry-After`.
 7. **Allowlist.** A non-empty endpoint `allowlist` rejects every other wallet with 403.
 8. **BeforePayment filter.** An installed `GatewayFilter` may stop the request before a quote, a debit, or a chain lookup. An empty chain does nothing.
-9. **Payment.** See below.
-10. **Identity.** The ERC-721 registry of the selected network must assign an NFT to the wallet. The result is cached for 300 seconds. `minimum_nft_age_seconds` above zero requires the NFT registration timestamp to be at least that old. Failure is 403.
-11. **Reputation.** The score is a weighted mean of success rate (0.5), response time (0.2), and feedback (0.3), clamped to `[0, 1]`. Below `trust_threshold` the response is 403. With no history, `new_agents_allowed` decides. Required zkML, TEE, or staking proofs are checked on the validation registry.
-12. **AfterIdentity filter.** A denial here credits a prepaid debit back.
+9. **Identity.** The ERC-721 registry of the quote network, or of the cheapest healthy network when no quote is bound, must assign an NFT to the wallet. The result is cached for 300 seconds. `minimum_nft_age_seconds` above zero requires the NFT registration timestamp to be at least that old. Failure is 403.
+10. **Reputation.** The score is a weighted mean of success rate (0.5), response time (0.2), and feedback (0.3), clamped to `[0, 1]`. Below `trust_threshold` the response is 403. With no history, `new_agents_allowed` decides. Required zkML, TEE, or staking proofs are checked on the validation registry of the same network.
+11. **AfterIdentity filter.** A denial here happens before a quote or a debit.
+12. **Payment.** See below. A retry that already carries `X-Payment-Tx`, `x-402-payment`, `PAYMENT-SIGNATURE`, or `X-Payment-Authorization` is verified even when identity, reputation, or a later filter returns 403, and a verified hash is marked refundable on that same network. Identity and reputation lookups run together when the ABI does not need the token id from the identity result.
 13. **Forward.** Payment headers, the signature, hop-by-hop headers, and bytes below `0x20` are removed. The gateway writes wallet, identity token, identity type, reputation, network, and request count. A `BeforeForward` filter may append headers or deny the call. Connect timeout is at most 5 seconds. The backend read timeout is 30 seconds. `/v1/auth` returns `{"allowed":true}` here and does not open a backend connection.
-14. **Answer.** The backend status is returned with `X-Payment-Amount` and `X-Transaction-Hash`. A backend 5xx, a connection failure (502), or a read timeout (504) marks a chain payment refundable. A prepaid debit is credited back on identity, reputation, filter denial, or backend failure.
+14. **Answer.** The backend status is returned with `X-Payment-Amount` and `X-Transaction-Hash`. A backend 5xx, a connection failure (502), a read timeout (504), or a denial after a verified chain payment marks that payment refundable on the quote network. A prepaid debit is credited back on filter denial or backend failure.
 
 Header names that start with `X-Payment` or `X-402`, plus `X-Transaction-Hash` and `X-Agent-Signature`, are not forwarded.
 
@@ -47,7 +47,7 @@ Header names that start with `X-Payment` or `X-402`, plus `X-Transaction-Hash` a
 
 A price of zero does not touch the chain.
 
-A positive price without `X-Payment-Tx` and without `X-Payment-Authorization` returns 402. The body carries the price, the collection wallet, the cheapest healthy network, `transaction_reference`, and `expires_at_unix`. The quote lives for 15 minutes and is stored on disk. The retry must send the same reference in `X-Payment-Reference`. The first call signs an empty reference and expiry 0, because the reference does not exist yet. The paid retry signs the issued reference and its expiry.
+A positive price without `X-Payment-Tx`, `x-402-payment`, `PAYMENT-SIGNATURE`, and without `X-Payment-Authorization` returns 402. The body carries `protocol` `x402`, `amount` in token base units, `asset`, `payTo`, the price, the collection wallet, the cheapest healthy network, `transaction_reference`, and `expires_at_unix`. The response also sets `PAYMENT-REQUIRED`. The quote lives for 15 minutes and is stored on disk. The retry must send the same reference in `X-Payment-Reference`. The first call signs an empty reference and expiry 0, because the reference does not exist yet. The paid retry signs the issued reference and its expiry.
 
 USDC is the default token (`usdc_contract`, `usdc_decimals`). `stablecoins` may add further contracts, such as USDT or EURC, each with its own decimals. The quoted number is scaled by the decimals of the token that was transferred. The transfer must come from the agent wallet and go to the CREATE2 address, for at least 99.9 percent of the quote. Native value and any other token do not count. If the same transaction contains USDC and another accepted stablecoin, USDC wins.
 
@@ -67,7 +67,7 @@ With `treasury_private_key` set, the process signs an ERC-20 `transfer` of that 
 
 ## Configuration
 
-TOML is parsed, validated, and serialized. A round trip of a valid file is equivalent. The file is polled and a valid change replaces the active configuration, including the treasury key and the wallet policy. Networks, USDC, extra stablecoins, prices, allowlists, and the denylist all come from that file.
+TOML is parsed, validated, and serialized. A round trip of a valid file is equivalent. The file is polled and a valid change replaces the active configuration, including the treasury key and the wallet policy. Networks, USDC, extra stablecoins, prices, allowlists, and the denylist all come from that file. `blockchain.erc8004_abi` is `mock` or `standard`. After the file is loaded, `PORT`, `TARGET_API_URL`, `MERCHANT_WALLET`, `RPC_URL`, `PRICE_PER_CALL_USDC`, and `MIN_REPUTATION_SCORE` overlay the matching fields. A score above 1 is read as a 0–100 value.
 
 Production templates keep seeds, the treasury key, RPC URLs, and contract addresses in environment variables. Example and development files do not contain a treasury key.
 
@@ -163,12 +163,10 @@ Two items in older reviews are already in this version.
 
 These four requirements are real and are not implemented.
 
-**Persistent RPC sessions.** Each JSON-RPC call resolves the host, opens a TCP or TLS connection, writes one request, and shuts the socket down. A semaphore limits how many calls are in flight. The HTTP header says `keep-alive`, but the socket is not reused. WebSocket URLs carry a single JSON-RPC frame. They are not subscriptions.
-
-**Parallel verification and payment subscriptions.** Payment, identity, and reputation run one after another on the request thread. Requirement 10 also asks for `eth_subscribe` instead of receipt polling. The 402 response is still decided before identity work when the caller has not paid. A subscription listener would be a process-lifetime WebSocket per network. This version polls the receipt on the paid retry.
+**Payment subscriptions.** Requirement 10 asks for `eth_subscribe` instead of receipt polling. A subscription listener would be a process-lifetime WebSocket per network. This version polls the receipt on the paid retry. HTTP and HTTPS JSON-RPC calls reuse keep-alive sockets. Identity and reputation lookups run together when the ABI does not need the token id from the identity result.
 
 **Resource warning.** There is still no log when CPU or memory crosses 80 percent. The OTLP span above is the tracing part of requirement 12. The resource warning needs a platform file, and domain headers do not include operating-system APIs.
 
 **MCP from OpenAPI.** `GET /mcp` and `tools/list` publish the gateway routes. They do not read an OpenAPI document from the backend and turn each backend operation into a tool. That remains requirement 9.7.
 
-The backend connection pool, the 24-hour replay set, header sanitization, Prometheus, structured logs, and the 30-second drain are implemented. Release throughput of 1000 requests per second per core was not measured. The Debug floor exercised by the tests is 200 requests per second.
+The backend connection pool, the 24-hour replay set, header sanitization, Prometheus, structured logs, and the 30-second drain are implemented. Release throughput of 1000 requests per second per core was not measured. The Debug floor exercised by the tests is 200 requests per second. After identity and reputation are cached, the free-path proxy overhead is measured separately: the budget is 1 ms at the 95th percentile in Release, and the chain path stays inside the 100 ms P95 budget.

@@ -10,6 +10,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace gateway::core {
 
@@ -51,7 +52,8 @@ public:
                                                         Network network,
                                                         const std::string& endpoint_path,
                                                         const std::string& proof_hex = {},
-                                                        std::uint64_t now_unix = 0);
+                                                        std::uint64_t now_unix = 0,
+                                                        std::string_view agent_id = {});
 
     void updateConfiguration(std::shared_ptr<Configuration> config);
 

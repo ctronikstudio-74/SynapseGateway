@@ -1,14 +1,14 @@
 # SynapseGateway HTTP API
 
-Version 0.3.0. SynapseGateway is an x402 reverse proxy. An agent calls a protected path, receives HTTP 402 with the price and payment wallet, pays on the selected network, then retries with the transaction hash. The EIP-712 domain is `AgentGateway` version `1`.
+Version 0.3.0. SynapseGateway sits between an AI agent and an existing HTTP API. The agent calls a protected path, passes the identity and reputation checks, receives HTTP 402 with the price and payment wallet, pays on the selected network, then retries with the transaction hash. The gateway then forwards the call to the configured backend. The EIP-712 domain is `AgentGateway` version `1`.
 
 ## Request headers
 
 | Header | Required | Meaning |
 | --- | --- | --- |
-| `X-Agent-Signature` | yes, except `GET /health` and `GET` or `POST /mcp` | 65-byte EIP-712 signature (`r`, `s`, `v`) over method, path, body hash, wallet, quote reference, and quote expiry. Contract wallets may send an ERC-1271 signature. A missing or non-matching signature returns HTTP 401. `/v1/auth` requires the signature on the original request. |
-| `X-Agent-Wallet` | yes for paid and identity checks | Checksum-free `0x` address with 40 hex digits. `X-Wallet-Address` is also accepted. |
-| `X-Payment-Tx` | required when `price_usdc > 0` and the call is not prepaid | Transaction hash of a USDC, or other configured stablecoin, transfer to the gateway wallet. |
+| `X-Agent-Signature` | yes, except `GET /health`, `GET /.well-known/agent-card.json`, and `GET` or `POST /mcp` | 65-byte EIP-712 signature (`r`, `s`, `v`) over method, path, body hash, wallet, quote reference, and quote expiry. Contract wallets may send an ERC-1271 signature. A missing or non-matching signature returns HTTP 401. `/v1/auth` requires the signature on the original request. |
+| `X-Agent-Wallet` | yes for paid and identity checks | Checksum-free `0x` address with 40 hex digits. `X-Wallet-Address`, `X-Payment-Wallet`, and `x-agent-id` are also accepted when they contain an address. A decimal `x-agent-id` is the ERC-8004 token id. |
+| `X-Payment-Tx` | required when `price_usdc > 0` and the call is not prepaid | Transaction hash of a USDC, or other configured stablecoin, transfer to the gateway wallet. `x-402-payment` and `PAYMENT-SIGNATURE` are aliases: a `0x` hash, a JSON object, or a base64 x402 payload. |
 | `X-Agent-Proof` | when the endpoint requires zkML, TEE, or staking | Proof bytes forwarded to the validation registry. |
 
 Within 24 hours a verified hash is served from cache. After that window the same hash is rejected with HTTP 409.
@@ -28,7 +28,11 @@ HTTP 402 body:
 ```json
 {
   "error": "payment required",
+  "protocol": "x402",
   "price_usdc": 0.001,
+  "amount": "1000",
+  "asset": "USDC",
+  "payTo": "0x...",
   "payment_wallet": "0x...",
   "network": "base",
   "transaction_reference": "txref-1-...",
@@ -37,6 +41,8 @@ HTTP 402 body:
   "quote_header": "X-Payment-Reference"
 }
 ```
+
+The same 402 also carries `PAYMENT-REQUIRED`, a base64 JSON challenge with `scheme`, `network`, `maxAmountRequired`, `payTo`, and `asset`.
 
 `price_usdc` is the numeric price. USDC is the default token. A network may also list USDT or EURC under `stablecoins`, each with its own `decimals`. The transfer must be of one of those contracts, from the agent wallet, for at least 99.9% of the quote after scaling by that token's decimals. When both USDC and another stablecoin appear in the same transaction, USDC is the one that settles. The quote expires 15 minutes after it is issued. The retry must send the same `transaction_reference` in `X-Payment-Reference`. That hash then pays only this path, price, wallet, and network, including while it remains in the 24-hour cache. EIP-3009 collection and on-chain refunds use USDC only.
 
@@ -69,11 +75,11 @@ The agent response gains `X-Payment-Amount` and `X-Transaction-Hash`.
 
 | Code | When |
 | --- | --- |
-| 200 | Health is good, the backend succeeded, or `/v1/auth` allowed the call. |
+| 200 | Health is good, the agent card or MCP catalog was returned, the backend succeeded, or `/v1/auth` allowed the call. |
 | 400 | `/v1/auth` is missing `X-Original-URI` and `X-Original-Method` (or their ForwardAuth aliases), or a JSON body is not an object the route accepts. |
 | 401 | Signature or wallet is missing. |
 | 402 | Payment is missing, pending, short, or invalid. |
-| 403 | The wallet is denied, it is outside the endpoint allowlist, the identity NFT is missing or newer than `minimum_nft_age_seconds`, the reputation check failed, or a filter stopped the request. |
+| 403 | The wallet is denied, it is outside the endpoint allowlist, the identity NFT is missing or newer than `minimum_nft_age_seconds`, the reputation check failed, or a filter stopped the request. Identity and reputation run before the 402. A verified `X-Payment-Tx` presented with that denial is marked refundable on the quote network. |
 | 409 | Transaction hash was already used after the 24 hour cache, or a refund was blocked. |
 | 429 | Per-wallet sliding window is full. `Retry-After` is in seconds. |
 | 502 | The backend connection failed. A verified payment is marked refundable. |
@@ -85,6 +91,10 @@ Backend HTTP 5xx responses are forwarded as-is and the payment is marked refunda
 ## Decision endpoint
 
 `GET` or `POST /v1/auth` is the hook for Envoy ext_authz, Traefik ForwardAuth, and nginx `auth_request`. Send the original method in `X-Original-Method` or `X-Forwarded-Method`, and the original path in `X-Original-URI`, `X-Forwarded-Uri`, or `X-Envoy-Original-Path`. The original agent headers, including the signature, are required. A 200 body is `{"allowed":true}` and the identity headers are on the response. The backend is not called. Any other status is the denial the agent would have received. A POST whose signature covers a body must forward that body.
+
+## Agent card
+
+`GET /.well-known/agent-card.json` does not require a signature. The JSON names the service, lists routes and prices, the collection wallet, enabled networks, and `x402Support`.
 
 ## MCP catalog
 

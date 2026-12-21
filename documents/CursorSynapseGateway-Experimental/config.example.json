@@ -1,0 +1,17 @@
+{
+  "listenHost": "0.0.0.0",
+  "listenPort": 4020,
+  "upstream": "http://127.0.0.1:8080",
+  "payTo": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+  "network": "eip155:8453",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "amount": "10000",
+  "assetName": "USDC",
+  "assetVersion": "2",
+  "maxTimeoutSeconds": 60,
+  "minReputation": 0,
+  "requireRegisteredAgent": false,
+  "devMode": true,
+  "serviceName": "AgentGW protected API",
+  "resourceDescription": "Pay-per-invocation API for autonomous agents"
+}

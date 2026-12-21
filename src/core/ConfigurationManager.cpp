@@ -5,6 +5,7 @@
 #include "gateway/core/validation_rules.h"
 
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <fstream>
@@ -332,6 +333,19 @@ void readBlockchain(const toml::table& root, Configuration& config) {
     if (config.payment_wallet_seed.empty()) {
         throw ParseError(at(requireKey(table, "payment_wallet_seed"), "key 'payment_wallet_seed' must be non-empty"));
     }
+    if (table.get("erc8004_abi") != nullptr) {
+        config.erc8004_abi = readString(table, "erc8004_abi");
+        if (config.erc8004_abi != "mock" && config.erc8004_abi != "standard") {
+            throw ParseError(at(requireKey(table, "erc8004_abi"), "key 'erc8004_abi' must be mock or standard"));
+        }
+    }
+    if (table.get("payment_wallet_override") != nullptr) {
+        config.payment_wallet_override = readString(table, "payment_wallet_override");
+        if (!config.payment_wallet_override.empty() && !isValidAddress(config.payment_wallet_override)) {
+            throw ParseError(at(requireKey(table, "payment_wallet_override"),
+                                "key 'payment_wallet_override' must be a 0x-prefixed 20-byte address"));
+        }
+    }
     if (table.get("treasury_private_key") != nullptr) {
         config.treasury_private_key = readString(table, "treasury_private_key");
         const auto& key = config.treasury_private_key;
@@ -532,6 +546,12 @@ std::vector<std::string> ConfigurationManager::validate(const Configuration& con
     if (config.payment_wallet_seed.empty()) {
         add("blockchain.payment_wallet_seed is required");
     }
+    if (config.erc8004_abi != "mock" && config.erc8004_abi != "standard") {
+        add("blockchain.erc8004_abi must be mock or standard");
+    }
+    if (!config.payment_wallet_override.empty() && !isValidAddress(config.payment_wallet_override)) {
+        add("blockchain.payment_wallet_override must be a 0x-prefixed 20-byte address");
+    }
     if (!config.treasury_private_key.empty()) {
         const auto& key = config.treasury_private_key;
         const bool prefixed = key.size() == 66 && key[0] == '0' && (key[1] == 'x' || key[1] == 'X');
@@ -715,6 +735,10 @@ std::string ConfigurationManager::serialize(const Configuration& config) {
     toml::table blockchain;
     blockchain.insert("payment_wallet_seed", config.payment_wallet_seed);
     blockchain.insert("treasury_private_key", config.treasury_private_key);
+    blockchain.insert("erc8004_abi", config.erc8004_abi);
+    if (!config.payment_wallet_override.empty()) {
+        blockchain.insert("payment_wallet_override", config.payment_wallet_override);
+    }
     blockchain.insert("networks", std::move(networks));
 
     toml::array endpoints;
@@ -801,12 +825,75 @@ void ConfigurationWatcher::run() {
     }
 }
 
+void ConfigurationManager::applyRuntimeEnvironment(Configuration& config) {
+    if (const auto port = environmentValue("PORT")) {
+        try {
+            const int value = std::stoi(*port);
+            if (value >= 1 && value <= 65535) {
+                config.server.listen_port = static_cast<std::uint16_t>(value);
+            }
+        } catch (const std::exception&) {
+        }
+    }
+    if (const auto target = environmentValue("TARGET_API_URL")) {
+        if (!target->empty()) {
+            config.default_endpoint.backend_url = *target;
+            for (EndpointConfig& endpoint : config.endpoints) {
+                endpoint.backend_url = *target;
+            }
+        }
+    }
+    if (const auto wallet = environmentValue("MERCHANT_WALLET")) {
+        if (isValidAddress(*wallet)) {
+            config.payment_wallet_override = *wallet;
+        }
+    }
+    if (const auto rpc = environmentValue("RPC_URL")) {
+        if (!rpc->empty()) {
+            for (BlockchainNetworkConfig& network : config.networks) {
+                if (network.enabled) {
+                    network.rpc_url = *rpc;
+                    break;
+                }
+            }
+        }
+    }
+    if (const auto price = environmentValue("PRICE_PER_CALL_USDC")) {
+        try {
+            const double value = std::stod(*price);
+            if (std::isfinite(value) && value >= 0.0) {
+                config.default_endpoint.price_usdc = value;
+                for (EndpointConfig& endpoint : config.endpoints) {
+                    endpoint.price_usdc = value;
+                }
+            }
+        } catch (const std::exception&) {
+        }
+    }
+    if (const auto score = environmentValue("MIN_REPUTATION_SCORE")) {
+        try {
+            double value = std::stod(*score);
+            if (value > 1.0) {
+                value /= 100.0;
+            }
+            if (std::isfinite(value) && value >= 0.0 && value <= 1.0) {
+                config.default_endpoint.trust_threshold = value;
+                for (EndpointConfig& endpoint : config.endpoints) {
+                    endpoint.trust_threshold = value;
+                }
+            }
+        } catch (const std::exception&) {
+        }
+    }
+}
+
 std::string ConfigurationManager::checkFile(const std::filesystem::path& config_path, bool& valid) {
     valid = false;
-    const auto loaded = loadFromFile(config_path);
+    auto loaded = loadFromFile(config_path);
     if (!loaded) {
         return loaded.error();
     }
+    applyRuntimeEnvironment(loaded.value());
     const auto errors = validate(loaded.value());
     if (!errors.empty()) {
         std::string report;
@@ -817,8 +904,10 @@ std::string ConfigurationManager::checkFile(const std::filesystem::path& config_
         return report;
     }
     valid = true;
-    const auto wallet = gateway::blockchain::generateDeterministicWallet(loaded.value().payment_wallet_seed,
-                                                                        Network::BASE);
+    const auto wallet = loaded.value().payment_wallet_override.empty()
+                            ? gateway::blockchain::generateDeterministicWallet(loaded.value().payment_wallet_seed,
+                                                                               Network::BASE)
+                            : loaded.value().payment_wallet_override;
     return "configuration is valid\npayment_wallet=" + wallet + "\n";
 }
 

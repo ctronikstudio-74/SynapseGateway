@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgentGW — Pitch commerciale</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121821;
+      --line: #243044;
+      --text: #e8eef6;
+      --muted: #93a0b4;
+      --accent: #3d9cf0;
+      --ok: #3ecf8e;
+      --warn: #e0b15a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    .deck { height: 100%; overflow: hidden; }
+    .slide {
+      display: none;
+      height: 100%;
+      padding: 56px 72px 80px;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .slide.active { display: flex; }
+    .kicker {
+      color: var(--accent);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 0 0 14px;
+    }
+    h1 { font-size: 52px; line-height: 1.1; margin: 0 0 16px; font-weight: 650; }
+    h2 { font-size: 34px; margin: 0 0 18px; font-weight: 650; }
+    p.lead { font-size: 20px; color: var(--muted); max-width: 820px; line-height: 1.45; }
+    ul { margin: 8px 0 0; padding-left: 22px; font-size: 18px; line-height: 1.55; }
+    li { margin: 8px 0; }
+    .meta { position: fixed; bottom: 22px; left: 28px; right: 28px; display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p, .card li { font-size: 15px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 16px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+    code, pre {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 13px;
+    }
+    pre {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow: auto;
+      max-height: 46vh;
+      line-height: 1.4;
+    }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .price { font-size: 42px; font-weight: 700; margin: 8px 0 4px; }
+    .price span { font-size: 16px; color: var(--muted); font-weight: 500; }
+    button.nav {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <section class="slide active">
+      <p class="kicker">CTronik · Machine Economy</p>
+      <h1>AgentGW</h1>
+      <p class="lead">Il proxy di pagamento e fiducia per agenti AI. Monetizzate ogni invocazione API in USDC, senza carte, abbonamenti o onboarding umani — in C++20, cross-platform.</p>
+      <div class="row">
+        <span class="pill">x402 · HTTP 402</span>
+        <span class="pill">ERC-8004 Trustless Agents</span>
+        <span class="pill">MCP / A2A</span>
+        <span class="pill">Base / Arbitrum L2</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">Il problema</p>
+      <h2>Gli agenti AI non possono aprire un conto corrente.</h2>
+      <p class="lead">Hanno un wallet. Le API aziendali ancora chiedono API key, Stripe e un umano che si registra. Il risultato: o non si monetizza, o si chiude il servizio agli agenti autonomi.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Cosa si rompe oggi</h3>
+          <ul>
+            <li>KYC e carte incompatibili con software autonomo</li>
+            <li>Abbonamenti troppo grossolani per micro-chiamate</li>
+            <li>Impossibile distinguere un agente serio da un bot tossico</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Cosa chiedono i clienti</h3>
+          <ul>
+            <li>Pay-per-call su dati, LLM, tool MCP</li>
+            <li>Identità portabile dell’agente, non di una piattaforma</li>
+            <li>Un pezzo di software da mettere davanti alle API esistenti</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">La soluzione</p>
+      <h2>Un reverse proxy. Due standard. Zero friction.</h2>
+      <table>
+        <thead>
+          <tr><th>Livello</th><th>Standard</th><th>Cosa fa per il cliente</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pagamento</td><td>x402 (HTTP 402)</td><td>Prezzo in frazioni di centesimo per richiesta, USDC su L2</td></tr>
+          <tr><td>Identità</td><td>ERC-8004 Identity</td><td>Passaporto on-chain dell’agente (NFT + Agent Card)</td></tr>
+          <tr><td>Fiducia</td><td>Reputation + Validation</td><td>Serve solo chi ha score e prove verificabili</td></tr>
+          <tr><td>Strumenti</td><td>MCP / A2A</td><td>Gli agenti scoprono e pagano i tool come fanno già oggi</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">Come funziona</p>
+      <h2>Flusso in quattro passi</h2>
+      <div class="grid">
+        <div class="card"><h3>1. Richiesta</h3><p>L’agente chiama <code>/v1/…</code> come una API REST o un server MCP.</p></div>
+        <div class="card"><h3>2. 402 Payment Required</h3><p>AgentGW risponde con header <code>PAYMENT-REQUIRED</code>: rete, asset, importo, wallet di incasso.</p></div>
+        <div class="card"><h3>3. Firma al volo</h3><p>L’agente autorizza il trasferimento (EIP-3009) e ritenta con <code>PAYMENT-SIGNATURE</code>.</p></div>
+        <div class="card"><h3>4. Upstream</h3><p>Il gateway verifica identità ERC-8004, rilascia la risposta e opzionalmente registra feedback on-chain.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">ERC-8004 · Agent Card</p>
+      <h2>Identità nativa, non un account SaaS</h2>
+      <p class="lead">Ogni agente è un ERC-721 con <code>agentURI</code> che risolve a un JSON di registrazione. Portabile tra marketplace: se una piattaforma chiude, la reputazione resta sulla chain.</p>
+      <pre>{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "AgentGW Merchant",
+  "x402Support": true,
+  "services": [
+    { "name": "MCP", "endpoint": "http://127.0.0.1:4020/mcp", "version": "2025-06-18" },
+    { "name": "agentWallet", "endpoint": "eip155:8453:0x2096…287C" }
+  ],
+  "registrations": [
+    { "agentId": 8004, "agentRegistry": "eip155:8453:0x8004…" }
+  ],
+  "supportedTrust": ["reputation", "crypto-economic", "tee-attestation"]
+}</pre>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">Perché C++20</p>
+      <h2>Infrastruttura, non un bot Python.</h2>
+      <ul>
+        <li>Latenza da reverse proxy: il 402 deve costare microsecondi, non un runtime interpretato.</li>
+        <li>Un binario nativo su Windows, Linux e macOS — stesso codice, CMake, C++20.</li>
+        <li>Deploy on-prem / edge / sidecar Kubernetes davanti a API già in produzione.</li>
+        <li>Nessuna dipendenza da un vendor di agenti: LangGraph, CrewAI, Mastra e SDK nativi restano clienti HTTP.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">Offerta commerciale</p>
+      <h2>Due moduli, un contratto.</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Gateway</h3>
+          <p class="price">Licenza<span> / nodo</span></p>
+          <p>Proxy x402, policy per route, quote USDC, log di settlement, Agent Card hosted.</p>
+        </div>
+        <div class="card">
+          <h3>Trust desk</h3>
+          <p class="price">Integrazione<span> ERC-8004</span></p>
+          <p>Soglia di reputazione, allow/deny registry, feedback dopo il task, hook validation (TEE/zk).</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>Chi compra</h3>
+        <p>Data vendor, API LLM interne, marketplace di tool MCP, audit/scraping as-a-service, piattaforme B2B che vogliono vendere alle macchine senza un dipartimento billing.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">Roadmap</p>
+      <h2>Da oggi alla Machine Economy</h2>
+      <table>
+        <thead><tr><th>Fase</th><th>Consegna</th><th>Valore cliente</th></tr></thead>
+        <tbody>
+          <tr><td>0 — ora</td><td>Gateway C++20, 402 + Agent Card, modo sviluppo</td><td>Demo su API esistenti in una giornata</td></tr>
+          <tr><td>1</td><td>Facilitator EIP-3009 su Base / Arbitrum</td><td>Incasso reale in USDC</td></tr>
+          <tr><td>2</td><td>Reputation gate on-chain + feedback post-call</td><td>Niente Sybil, solo chi ha pagato recensisce</td></tr>
+          <tr><td>3</td><td>Escrow task (ERC-8183) + attestazioni</td><td>Lavori multi-step con sblocco fondi</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">Prossimi passi</p>
+      <h1>Una PoC sulla vostra API.</h1>
+      <p class="lead">Scegliete un endpoint a pagamento. In 2 settimane: AgentGW davanti, Agent Card ERC-8004, 402 su Base Sepolia, report di invocazioni e un runbook per il vostro team.</p>
+      <div class="row">
+        <span class="pill">Repo: AgentGW C++20</span>
+        <span class="pill">Spec: EIP-8004 + x402 v2</span>
+        <span class="pill">Pitch: questa deck</span>
+      </div>
+    </section>
+  </div>
+  <div class="meta">
+    <span>AgentGW · riservato</span>
+    <span>
+      <button class="nav" id="prev" type="button">←</button>
+      <span id="pos">1 / 9</span>
+      <button class="nav" id="next" type="button">→</button>
+    </span>
+  </div>
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    let i = 0;
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
+      document.getElementById("pos").textContent = (i + 1) + " / " + slides.length;
+    }
+    document.getElementById("prev").onclick = () => show(i - 1);
+    document.getElementById("next").onclick = () => show(i + 1);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") show(i + 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") show(i - 1);
+    });
+    let startX = 0;
+    document.addEventListener("pointerdown", (e) => { startX = e.clientX; });
+    document.addEventListener("pointerup", (e) => {
+      const dx = e.clientX - startX;
+      if (dx < -60) show(i + 1);
+      if (dx > 60) show(i - 1);
+    });
+  </script>
+</body>
+</html>

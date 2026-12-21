@@ -102,9 +102,11 @@ public:
         return {};
     }
     virtual IdentityLookup getIdentityNFT(const std::string& wallet_address,
-                                          gateway::core::Network network) = 0;
+                                          gateway::core::Network network,
+                                          std::string_view agent_id = {}) = 0;
     virtual ReputationLookup getReputationData(const std::string& wallet_address,
-                                               gateway::core::Network network) = 0;
+                                               gateway::core::Network network,
+                                               std::string_view agent_id = {}) = 0;
     virtual ProofResult verifyProofOfWork(const std::string& wallet_address,
                                           gateway::core::ProofType proof_type,
                                           gateway::core::Network network,

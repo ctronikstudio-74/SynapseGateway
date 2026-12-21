@@ -34,7 +34,7 @@ std::shared_ptr<gateway::core::Configuration> configFor(bool allow_new, double t
 TEST(WalletExtractionProperty, ReadsAddressFromAnySupportedSource) {
     const std::string address = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd";
     gateway::test::checkProperty("wallet extraction", [&](std::mt19937& rng) {
-        std::uniform_int_distribution<int> source(0, 3);
+        std::uniform_int_distribution<int> source(0, 4);
         gateway::core::WalletSource request;
         switch (source(rng)) {
             case 0:
@@ -45,6 +45,9 @@ TEST(WalletExtractionProperty, ReadsAddressFromAnySupportedSource) {
                 break;
             case 2:
                 request.headers.emplace_back("X-Payment-Wallet", address);
+                break;
+            case 3:
+                request.headers.emplace_back("x-agent-id", address);
                 break;
             default:
                 request.transaction_from = address;

@@ -1,0 +1,68 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "AgentGW Merchant",
+  "description": "C++20 reverse proxy that monetizes any HTTP/MCP endpoint with x402 micropayments (USDC on Base) and gates callers through ERC-8004 identity, reputation, and validation registries. Pricing: 0.01 USDC per invocation. No API keys, no credit cards, no human onboarding.",
+  "image": "https://agentgw.local/assets/mark.png",
+  "services": [
+    {
+      "name": "web",
+      "endpoint": "http://127.0.0.1:4020/"
+    },
+    {
+      "name": "A2A",
+      "endpoint": "http://127.0.0.1:4020/.well-known/agent-card.json",
+      "version": "0.3.0"
+    },
+    {
+      "name": "MCP",
+      "endpoint": "http://127.0.0.1:4020/mcp",
+      "version": "2025-06-18",
+      "mcpTools": [
+        "protect_route",
+        "quote_payment",
+        "verify_agent_identity",
+        "read_reputation",
+        "settle_x402"
+      ]
+    },
+    {
+      "name": "OASF",
+      "endpoint": "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+      "version": "0.8",
+      "skills": [
+        "security_privacy/access_control",
+        "finance_and_business/payments"
+      ],
+      "domains": [
+        "technology/blockchain",
+        "technology/ai_agents"
+      ]
+    },
+    {
+      "name": "DID",
+      "endpoint": "did:pkh:eip155:8453:0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+      "version": "v1"
+    },
+    {
+      "name": "agentWallet",
+      "endpoint": "eip155:8453:0x209693Bc6afc0C5328bA36FaF03C514EF312287C"
+    },
+    {
+      "name": "email",
+      "endpoint": "sales@agentgw.example"
+    }
+  ],
+  "x402Support": true,
+  "active": true,
+  "registrations": [
+    {
+      "agentId": 8004,
+      "agentRegistry": "eip155:8453:0x8004A6090Cd10A7288092483047B097295Fb8847"
+    }
+  ],
+  "supportedTrust": [
+    "reputation",
+    "crypto-economic",
+    "tee-attestation"
+  ]
+}

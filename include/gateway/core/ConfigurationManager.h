@@ -58,6 +58,7 @@ public:
     [[nodiscard]] static std::vector<std::string> validate(const Configuration& config);
     [[nodiscard]] static std::string checkFile(const std::filesystem::path& config_path, bool& valid);
     [[nodiscard]] static std::string serialize(const Configuration& config);
+    static void applyRuntimeEnvironment(Configuration& config);
     [[nodiscard]] static std::unique_ptr<ConfigurationWatcher> watchForChanges(
         const std::filesystem::path& config_path,
         std::function<void(Configuration)> on_reload,

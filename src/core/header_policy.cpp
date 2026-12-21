@@ -34,7 +34,8 @@ bool isPaymentHeader(std::string_view name) {
     if (lowered.rfind("x-payment", 0) == 0 || lowered.rfind("x-402", 0) == 0) {
         return true;
     }
-    return lowered == "x-transaction-hash" || lowered == "x-agent-signature";
+    return lowered == "x-transaction-hash" || lowered == "x-agent-signature" || lowered == "payment-signature" ||
+           lowered == "payment-required";
 }
 
 bool isHopByHopHeader(std::string_view name) {

@@ -6,6 +6,7 @@
 
 #include <cstring>
 #include <stdexcept>
+#include <vector>
 
 namespace gateway::blockchain {
 namespace {
@@ -153,9 +154,41 @@ std::string AbiDecoder::encodeReputationReturn(std::uint64_t success_rate_bps,
     return out;
 }
 
+std::string AbiDecoder::encodeGetSummaryCall(std::uint64_t agent_id) {
+    const auto selector = functionSelector("getSummary(uint256,address[],string,string)");
+    std::vector<std::uint8_t> body;
+    body.insert(body.end(), selector.begin(), selector.end());
+    const auto append = [&body](const std::array<std::uint8_t, 32>& word) {
+        body.insert(body.end(), word.begin(), word.end());
+    };
+    append(encodeUint256(agent_id));
+    append(encodeUint256(128));
+    append(encodeUint256(160));
+    append(encodeUint256(192));
+    append(encodeUint256(0));
+    append(encodeUint256(0));
+    append(encodeUint256(0));
+    return "0x" + toHex(body);
+}
+
 std::uint64_t AbiDecoder::decodeUint64(std::string_view hex_data, std::size_t word_index) {
     const auto bytes = requireBytes(hex_data);
     return readUint64At(bytes, word_index * kWord);
+}
+
+std::int64_t AbiDecoder::decodeInt64(std::string_view hex_data, std::size_t word_index) {
+    const auto bytes = requireBytes(hex_data);
+    const std::size_t offset = word_index * kWord;
+    if (offset + kWord > bytes.size()) {
+        throw std::invalid_argument("ABI word is out of range");
+    }
+    std::uint64_t value = 0;
+    for (std::size_t i = 0; i < 8; ++i) {
+        value = (value << 8) | bytes[offset + 24 + i];
+    }
+    std::int64_t signed_value = 0;
+    std::memcpy(&signed_value, &value, sizeof(signed_value));
+    return signed_value;
 }
 
 std::string AbiDecoder::decodeAddress(std::string_view hex_data, std::size_t word_index) {

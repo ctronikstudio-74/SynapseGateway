@@ -26,6 +26,8 @@ public:
     [[nodiscard]] static std::string encodeBytes32AndBytesCall(std::string_view signature,
                                                                std::string_view word_hex,
                                                                std::string_view payload_hex);
+    [[nodiscard]] static std::string encodeGetSummaryCall(std::uint64_t agent_id);
+    [[nodiscard]] static std::int64_t decodeInt64(std::string_view hex_data, std::size_t word_index);
 
     [[nodiscard]] static std::string encodeIdentityReturn(std::string_view identity_type,
                                                           std::uint64_t registration_timestamp);

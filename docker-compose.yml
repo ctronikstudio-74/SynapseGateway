@@ -4,11 +4,15 @@ services:
     ports:
       - "8080:8080"
       - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TARGET_API_URL: ${TARGET_API_URL:-http://host.docker.internal:3000}
     volumes:
       - ./config/gateway.example.toml:/etc/agentgateway/gateway.toml:ro
       - gateway-data:/var/lib/agentgateway
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      test: ["CMD", "/usr/local/bin/SynapseGateway", "healthcheck", "8080"]
       interval: 30s
       timeout: 3s
       retries: 3

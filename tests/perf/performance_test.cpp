@@ -109,6 +109,29 @@ TEST(PerformanceBenchmark, VerificationStaysInsideTheLatencyBudget) {
     EXPECT_GE(throughput, minimum);
     EXPECT_LT(p95, 100.0);
 
+    const int identity_after_warmup = chain->identity_queries;
+    const int reputation_after_warmup = chain->reputation_queries;
+    constexpr int kWarm = 500;
+    std::vector<double> warm_millis;
+    warm_millis.reserve(kWarm);
+    for (int index = 0; index < kWarm; ++index) {
+        const auto one = std::chrono::steady_clock::now();
+        const auto response = router.handle(request);
+        const auto elapsed = std::chrono::steady_clock::now() - one;
+        ASSERT_EQ(response.status, 200);
+        warm_millis.push_back(std::chrono::duration<double, std::milli>(elapsed).count());
+    }
+    std::sort(warm_millis.begin(), warm_millis.end());
+    const double warm_p95 = warm_millis[static_cast<std::size_t>(kWarm * 95 / 100)];
+    std::cout << "warm-cache proxy p95 " << warm_p95 << " ms" << std::endl;
+    EXPECT_EQ(chain->identity_queries, identity_after_warmup);
+    EXPECT_EQ(chain->reputation_queries, reputation_after_warmup);
+#ifdef NDEBUG
+    EXPECT_LT(warm_p95, 1.0);
+#else
+    EXPECT_LT(warm_p95, 10.0);
+#endif
+
     gateway::core::PaymentRequest paid;
     paid.endpoint_path = "/api/free";
     paid.wallet_address = nft.owner_address;

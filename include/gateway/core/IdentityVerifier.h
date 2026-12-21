@@ -7,6 +7,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -33,8 +34,10 @@ public:
                      std::size_t cache_entries = 1024);
 
     [[nodiscard]] IdentityVerificationResult verifyIdentity(const std::string& wallet_address,
-                                                            Network network);
+                                                            Network network,
+                                                            std::string_view agent_id = {});
     [[nodiscard]] static std::optional<std::string> extractWalletAddress(const WalletSource& source);
+    [[nodiscard]] static std::optional<std::string> extractAgentId(const WalletSource& source);
 
 private:
     std::shared_ptr<gateway::blockchain::BlockchainQuery> blockchain_;

@@ -181,6 +181,8 @@ struct Configuration {
     std::vector<BlockchainNetworkConfig> networks;
     std::string payment_wallet_seed;    ///< Seed for deterministic wallet generation (CREATE2)
     std::string treasury_private_key;   ///< Hot key that pays gas and sends refunds. It is not the CREATE2 seed.
+    std::string payment_wallet_override; ///< When set, collection address used instead of CREATE2
+    std::string erc8004_abi = "mock";   ///< "mock" keeps the lab ABI; "standard" uses ERC-721 and getSummary
     WalletPolicy wallet_policy;
 
     // Endpoint configuration

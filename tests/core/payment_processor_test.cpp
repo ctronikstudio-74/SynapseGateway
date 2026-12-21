@@ -225,7 +225,10 @@ TEST(PaymentProcessorTest, RefundIsBlockedWhenGasConsumesThePayment) {
     const auto path = std::filesystem::temp_directory_path() / "agentgw-refunds.json";
     std::filesystem::remove(path);
     gateway::core::PaymentProcessor processor(chain, configWithPrice(0.001), path);
-    processor.markRefundable("0xabc", chain->wallet, 1.0, "backend_error");
+    processor.markRefundable("0xabc", chain->wallet, 1.0, "backend_error", gateway::core::Network::ARBITRUM);
+    const auto marked = processor.findRefund("0xabc");
+    ASSERT_TRUE(marked);
+    EXPECT_EQ(marked->network, gateway::core::Network::ARBITRUM);
     EXPECT_FALSE(processor.processRefund("0xabc", chain->wallet, 1.0));
     EXPECT_TRUE(processor.processRefund("0xabc", chain->wallet, 0.25));
     const auto stored = processor.findRefund("0xabc");

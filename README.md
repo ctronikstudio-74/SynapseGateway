@@ -2,135 +2,169 @@
 The sources and the project are released under GPL-3.0 and open-sources. This is a beta version -  work in progress....
 www.ctronik.com for other info and tools.
 
+<<<<<<< HEAD
+SynapseGateway sits between AI agents and an existing HTTP API. Agents call the gateway. The gateway checks identity, reputation, and payment, then forwards the request to your backend. Your API stays as it is.
+
+Version **0.3.0**. C++20. GPL-3.0-only.
+=======
 
 SYNAPSE AGENTIC GATEWAY :
 ## Features
+>>>>>>> refs/remotes/origin/main
 
-- 🚀 **High Performance**: Sub-100ms verification latency, 1000+ req/s/core throughput
-- 🔗 **Multi-Blockchain**: Ethereum, Base, Arbitrum, Polygon, BNB Chain support
-- 💰 **x402 Payment Protocol**: Micropayment-based API monetization
-- 🔐 **ERC-8004 Identity**: Blockchain-based agent identity verification
-- 📊 **Built-in Monitoring**: Prometheus metrics, structured logging
-- 🌐 **Cross-Platform**: Windows, Linux, macOS support
+```text
+  AI agent                         Your API
+     |                                 ^
+     |  HTTPS + signature              |
+     v                                 |
+ +---+---------------------------------+---+
+ |              SynapseGateway             |
+ |  identity · reputation · x402 payment   |
+ +---+------------------+------------------+
+     |                  |
+     | JSON-RPC         | metrics
+     v                  v
+  Base / Ethereum    Prometheus
+  Arbitrum / ...
+```
 
-## Quick Start
+Use it when agents should pay per call with a stablecoin, prove an ERC-8004 identity, and reach a service you already run. Kong, Envoy, and nginx can stay in front: SynapseGateway also answers `GET /v1/auth` as the allow/deny decision for those proxies.
 
-### Prerequisites
+## What happens on a call
 
-- **C++20 Compiler**:
-  - Windows: MSVC 2019 16.11+ or MSVC 2022
-  - Linux: GCC 10+ or Clang 12+
-  - macOS: Xcode Command Line Tools (Clang 12+)
-- **CMake**: 3.20 or later
-- **vcpkg**: For dependency management
+1. The agent signs the request (`X-Agent-Signature`, EIP-712 domain `AgentGateway` version `1`).
+2. The gateway reads the wallet, checks the denylist, then identity and reputation on chain.
+3. If the route has a price and the call is unpaid, the gateway answers **HTTP 402** with the amount, the collection wallet, and a quote.
+4. The agent pays, retries with the transaction hash, and the gateway forwards the call to `backend_url`.
+5. The backend sees the original request plus identity headers such as `X-Agent-Wallet` and `X-Agent-Reputation`.
 
-### Installing vcpkg
+Public routes that skip the signature:
 
-**Windows:**
+| Path | Purpose |
+| --- | --- |
+| `GET /health` | Process and chain health |
+| `GET /.well-known/agent-card.json` | Service card: routes, prices, wallet, networks |
+| `GET /mcp` | Route catalog for agent builders |
+
+A protected call still needs a valid signature and an identity NFT on the configured registry. The development file sets prices to zero so a first local run can skip payment. Registries in the sample files are placeholders: point them at real ERC-8004 contracts before expecting identity checks to succeed.
+
+## Quick start with Docker
+
+This is the shortest path. The first build compiles the C++ dependencies and takes a while.
+
+```bash
+git clone https://github.com/ctronikstudio-74/SynapseGateway.git
+cd SynapseGateway
+docker compose up --build
+```
+
+In another terminal:
+
+```bash
+curl -i http://127.0.0.1:8080/health
+curl -s http://127.0.0.1:8080/.well-known/agent-card.json
+curl -s http://127.0.0.1:8080/mcp
+```
+
+The gateway listens on **8080**. Prometheus metrics are on **9090**. Compose also starts Prometheus on **9091** and Grafana on **3000**.
+
+To send traffic to an API on your machine:
+
+```bash
+# Linux
+TARGET_API_URL=http://172.17.0.1:3000 docker compose up --build
+
+# Docker Desktop
+TARGET_API_URL=http://host.docker.internal:3000 docker compose up --build
+```
+
+`GET /health` returns 200 only when every enabled RPC answers. Sample RPC URLs need outbound network access.
+
+## Quick start from source
+
+You need a C++20 compiler, CMake 3.20+, and [vcpkg](https://github.com/microsoft/vcpkg).
+
+```bash
+git clone https://github.com/microsoft/vcpkg.git
+./vcpkg/bootstrap-vcpkg.sh          # Windows: .\vcpkg\bootstrap-vcpkg.bat
+export VCPKG_ROOT="$PWD/vcpkg"      # Windows: $env:VCPKG_ROOT = "$PWD\vcpkg"
+
+git clone https://github.com/ctronikstudio-74/SynapseGateway.git
+cd SynapseGateway
+```
+
+**Linux**
+
+```bash
+cmake --preset linux-gcc-release
+cmake --build --preset linux-gcc-release
+./build/linux-gcc-release/SynapseGateway check config/gateway.dev.toml
+./build/linux-gcc-release/SynapseGateway config/gateway.dev.toml
+```
+
+**macOS**
+
+```bash
+cmake --preset macos-clang-release
+cmake --build --preset macos-clang-release
+./build/macos-clang-release/SynapseGateway check config/gateway.dev.toml
+./build/macos-clang-release/SynapseGateway config/gateway.dev.toml
+```
+
+**Windows (PowerShell)**
+
 ```powershell
-git clone https://github.com/Microsoft/vcpkg.git
-cd vcpkg
-.\bootstrap-vcpkg.bat
-$env:VCPKG_ROOT = (Get-Location).Path
-```
-
-**Linux/macOS:**
-```bash
-git clone https://github.com/Microsoft/vcpkg.git
-cd vcpkg
-./bootstrap-vcpkg.sh
-export VCPKG_ROOT=$(pwd)
-```
-
-### Building the Project
-
-**Automated Setup (Recommended):**
-
-Windows:
-```powershell
-.\setup-build.ps1 -BuildType Release
+cmake --preset windows-msvc-release
 cmake --build --preset windows-msvc-release
+.\build\windows-msvc-release\SynapseGateway.exe check config\gateway.dev.toml
+.\build\windows-msvc-release\SynapseGateway.exe config\gateway.dev.toml
 ```
 
-Linux/macOS:
-```bash
-chmod +x setup-build.sh
-./setup-build.sh Release
-cmake --build --preset linux-gcc-release  # or linux-clang-release / macos-clang-release
-```
+`check` validates the file and prints the collection wallet. The process stays offline.
 
-**Manual Setup:**
+`config/gateway.dev.toml` listens on `127.0.0.1:8080` and forwards `/api/.*` to `http://localhost:3000`. Start that backend, or change `backend_url`, before calling a protected path.
 
-```bash
-cmake --preset windows-msvc-release  # or linux-gcc-release, macos-clang-release
-cmake --build --preset windows-msvc-release
-```
-
-### Running Tests
+Smoke checks:
 
 ```bash
-ctest --preset windows-msvc-release  # or appropriate preset for your platform
+curl -i http://127.0.0.1:8080/health
+curl -s http://127.0.0.1:8080/.well-known/agent-card.json
+curl -s http://127.0.0.1:8080/mcp
 ```
 
-## Documentation
+Tests:
 
-- [Dependencies](DEPENDENCIES.md) - Detailed dependency information and setup
-- [Deployment](docs/deployment.md) - Build, Docker, systemd, and monitoring
-- [API](docs/api.md) - x402 headers, status codes, and refunds
-- [Funzionamento](docs/funzionamento.md) - avvio, percorso di una richiesta, rimborsi e arresto
-- [Features](docs/features.md) - complete capability catalog and the remaining design gaps
-- [SDK](sdk/README.md) - C++, Python, TypeScript, Java, C#, and Lua clients for the 0.3.0 HTTP protocol
-
-The GPL-3.0-only core and the SDK stay free. Production support and the enterprise distribution are ordered from the C-Tronik product page, together with SynapseMFT and Synapse Firewall: <https://c-tronik.com/products/>.
-
-## Project Structure
-
-```
-SynapseGateway/
-├── cmake/              # Custom CMake find modules
-├── include/gateway/    # Public headers, including SynapseGateway.h
-├── src/                # Implementation. src/SynapseGateway.cpp is the process entry
-├── tests/              # Unit and integration tests
-├── config/             # Example, development, and production TOML
-├── deploy/             # systemd unit and Prometheus example
-└── docs/               # API, operations, and deployment
-
+```bash
+ctest --preset linux-gcc-release
 ```
 
-## Dependencies
+## A paid call
 
-SynapseGateway uses vcpkg for dependency management. Key dependencies include:
+Price lives on each endpoint (`price_usdc`). Zero skips the chain payment. A positive price with no payment proof returns 402:
 
-- **Drogon** (>= 1.9.0) - HTTP framework
-- **Boost** (>= 1.75.0) - Networking and utilities
-- **OpenSSL** (>= 3.0.0) - Cryptography
-- **toml++** (>= 3.0.0) - Configuration parsing
-- **spdlog** (>= 1.12.0) - Logging
-- **nlohmann_json** (>= 3.11.0) - JSON processing
-- **prometheus-cpp** (>= 1.2.0) - Metrics
-- **Google Test** (>= 1.14.0) - Unit testing
+```bash
+curl -i http://127.0.0.1:8080/api/v1/chat \
+  -H "X-Agent-Signature: <eip-712-signature>" \
+  -H "X-Agent-Wallet: 0xYourAgentWallet"
+```
 
-Property tests run 100 iterations with the in-tree generator. RapidCheck is not part of the vcpkg baseline used by this tree.
+The body includes `payTo`, `amount`, `network`, and `transaction_reference`. The agent pays that quote, then retries:
 
-See [DEPENDENCIES.md](DEPENDENCIES.md) for complete details.
+```bash
+curl -i http://127.0.0.1:8080/api/v1/chat \
+  -H "X-Agent-Signature: <eip-712-signature>" \
+  -H "X-Agent-Wallet: 0xYourAgentWallet" \
+  -H "X-Payment-Tx: 0x..." \
+  -H "X-Payment-Reference: txref-..."
+```
 
-## Configuration
+`x-402-payment` and `PAYMENT-SIGNATURE` are accepted as aliases of `X-Payment-Tx`. Clients in [`sdk/`](sdk/README.md) sign and retry for C++, Python, TypeScript, Java, C#, and Lua.
 
-Configuration is managed through TOML files. Example:
+## Put it in front of your API
+
+Point agents at SynapseGateway. Point SynapseGateway at your API:
 
 ```toml
-[server]
-listen_address = "0.0.0.0"
-listen_port = 8080
-
-[blockchain]
-payment_wallet_seed = "your-seed-here"
-
-[[blockchain.networks]]
-network = "base"
-rpc_url = "https://mainnet.base.org"
-enabled = true
-
 [[endpoints]]
 path_pattern = "/api/v1/.*"
 price_usdc = 0.001
@@ -138,60 +172,52 @@ trust_threshold = 0.7
 backend_url = "http://localhost:3000"
 ```
 
-## Run
+Or keep nginx, Traefik, or Envoy as the public edge and ask SynapseGateway only for the decision:
 
 ```text
-SynapseGateway check config/gateway.dev.toml
-SynapseGateway config/gateway.dev.toml
+Agent → nginx / Traefik / Envoy → /v1/auth on SynapseGateway
+                              ↘ your API, if the decision is 200
 ```
 
-`check` validates the TOML file and prints the CREATE2 collection address. It does not open a port and it does not call a blockchain node.
+Details: [docs/features.md](docs/features.md).
 
-On Windows the file is `SynapseGateway.exe`, under `build/windows-msvc/Debug` or `Release`. The process listens on the configured HTTP port, logs the same collection address, and writes payment state to `data/payment-state.json`. SIGTERM drains in-flight requests and exits 0.
+## Configuration
 
-The EIP-712 domain signed by agents remains `AgentGateway` version `1`. That name is the signature domain, not the product name.
+| File | Use |
+| --- | --- |
+| [`config/gateway.dev.toml`](config/gateway.dev.toml) | Local run, free routes, backend on port 3000 |
+| [`config/gateway.example.toml`](config/gateway.example.toml) | Every field, commented |
+| [`config/gateway.prod.toml`](config/gateway.prod.toml) | Production template, values from the environment |
 
-## Version 0.3.0
+`${NAME}` in the TOML is replaced from the environment. After load, these variables overlay the file:
 
-- `GET /v1/auth` is the payment decision for Envoy ext_authz, Traefik ForwardAuth, and nginx auth_request. It does not call the backend.
-- `GET /mcp` and `POST /mcp` list the live routes for agent builders.
-- `SynapseGateway check config.toml` validates the file and prints the CREATE2 collection address without opening a port.
-- Startup logs that same address.
-- `GatewayFilter` is the stable extension point, in three phases.
-- An OTLP HTTP JSON span is exported only when `opentelemetry_enabled` is true and `otlp_endpoint` is set.
+| Variable | Effect |
+| --- | --- |
+| `PORT` | Listen port |
+| `TARGET_API_URL` | Backend URL for every route |
+| `MERCHANT_WALLET` | Collection address |
+| `RPC_URL` | RPC of the first enabled network |
+| `PRICE_PER_CALL_USDC` | Price of every route |
+| `MIN_REPUTATION_SCORE` | Trust threshold. `70` means `0.70` |
 
-## Version 0.2.0
+`blockchain.erc8004_abi` is `mock` (lab registry ABI) or `standard` (`ownerOf`, `tokenURI`, `getSummary`).
 
-- USDC stays the default. A network may also accept USDT or EURC, each with its own decimals. EIP-3009 collection and on-chain refunds stay on USDC.
-- Wallet policy: a denylist, a minimum identity-NFT age, and a per-endpoint allowlist. All three reload with the TOML file.
-- An agent can pay with an EIP-3009 authorization, or with prepaid credit when `gas_budget_usdc` is above the call price.
-- The executable target is `SynapseGateway`. `src/SynapseGateway.cpp` starts the process.
+The collection wallet is derived with CREATE2 from `payment_wallet_seed`. Keep the seed out of git. Refunds and EIP-3009 collection need `blockchain.treasury_private_key`.
 
-## Development Status
+## Documentation
 
-- [x] Build system and dependency management
-- [x] Core utilities (cache, bloom filter, rate limiter)
-- [x] Configuration management
-- [x] Blockchain connector
-- [x] Payment processor
-- [x] Identity and reputation verification
-- [x] HTTP gateway router
-- [x] Monitoring and metrics
-- [x] Integration tests, benchmarks, Docker, and systemd
+| Document | Contents |
+| --- | --- |
+| [docs/features.md](docs/features.md) | Request path, payments, refunds, filters, MCP |
+| [docs/api.md](docs/api.md) | Headers, 402 body, status codes, curl |
+| [docs/deployment.md](docs/deployment.md) | Build, Docker, systemd, Prometheus |
+| [docs/funzionamento.md](docs/funzionamento.md) | Same flow, in Italian |
+| [config/README.md](config/README.md) | TOML fields |
+| [sdk/README.md](sdk/README.md) | Client libraries |
+| [BUILD.md](BUILD.md) | Compiler and preset notes |
 
 ## License
 
 GNU General Public License v3.0 only. See [LICENSE.md](LICENSE.md).
 
-## Contributing
-
-Contributions are welcome! Please read our contributing guidelines before submitting pull requests.
-
-## Support
-
-For issues, questions, or contributions, please open an issue on GitHub.
-
----
-
-# SynapseGateway
-Agentic Gateway, Financial Identity for Agentic AI
+Production support and the enterprise distribution are listed with SynapseMFT and Synapse Firewall at <https://c-tronik.com/products/>.

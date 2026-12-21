@@ -1,3 +1,4 @@
+#include "gateway/blockchain/abi_decoder.h"
 #include "gateway/blockchain/BlockchainConnector.h"
 #include "gateway/blockchain/hex.h"
 #include "gateway/blockchain/keccak.h"
@@ -175,4 +176,43 @@ TEST(BlockchainConnectorTest, BroadcastsAnEip1559Authorization) {
     EXPECT_EQ(broadcast.status, gateway::blockchain::Broadcast::Status::Submitted);
     EXPECT_EQ(broadcast.hash, "0x" + std::string(64, 'c'));
     EXPECT_EQ(raw.rfind("0x02", 0), 0U);
+}
+
+TEST(BlockchainConnectorTest, StandardAbiReadsOwnerAndSummary) {
+    auto rpc = std::make_shared<ScriptedRpc>();
+    const std::string agent = "0x2222222222222222222222222222222222222222";
+    rpc->handler = [agent](const std::string& method, const nlohmann::json& params) {
+        if (method != "eth_call") {
+            return nlohmann::json("0x1");
+        }
+        const std::string data = params.at(0).at("data").get<std::string>();
+        const std::string owner_selector =
+            "0x" + gateway::blockchain::toHex(gateway::blockchain::AbiDecoder::functionSelector("ownerOf(uint256)"));
+        const std::string uri_selector =
+            "0x" + gateway::blockchain::toHex(gateway::blockchain::AbiDecoder::functionSelector("tokenURI(uint256)"));
+        const std::string summary_selector = "0x" + gateway::blockchain::toHex(
+                                                       gateway::blockchain::AbiDecoder::functionSelector(
+                                                           "getSummary(uint256,address[],string,string)"));
+        if (data.rfind(owner_selector, 0) == 0) {
+            return nlohmann::json("0x0000000000000000000000002222222222222222222222222222222222222222");
+        }
+        if (data.rfind(uri_selector, 0) == 0) {
+            return nlohmann::json(gateway::blockchain::AbiDecoder::encodeIdentityReturn("agent-card", 0));
+        }
+        if (data.rfind(summary_selector, 0) == 0) {
+            return nlohmann::json(gateway::blockchain::AbiDecoder::encodeReputationReturn(3, 85, 0, 0, 0));
+        }
+        return nlohmann::json("0x");
+    };
+    gateway::blockchain::BlockchainConnector connector({networkConfig(gateway::core::Network::BASE, true)}, "seed", rpc, {},
+                                                       "standard");
+    const auto identity = connector.getIdentityNFT(agent, gateway::core::Network::BASE, "7");
+    ASSERT_EQ(identity.status, gateway::blockchain::LookupStatus::Found);
+    ASSERT_TRUE(identity.nft);
+    EXPECT_EQ(identity.nft->token_id, "7");
+    const auto reputation = connector.getReputationData(agent, gateway::core::Network::BASE, "7");
+    ASSERT_EQ(reputation.status, gateway::blockchain::LookupStatus::Found);
+    ASSERT_TRUE(reputation.reputation);
+    EXPECT_EQ(reputation.reputation->total_requests, 3u);
+    EXPECT_NEAR(reputation.reputation->feedback_score, 0.85, 1e-12);
 }
