@@ -2,15 +2,11 @@
 The sources and the project are released under GPL-3.0 and open-sources. This is a beta version -  work in progress....
 www.ctronik.com for other info and tools.
 
-BUILD FILES IN UPDATE AND WORK IN PROGRESS !! we are fixing build and docker files on some days.. please wait the 24 december for the release 1.0.0
+BUILD FILES IN UPDATE AND WORK IN PROGRESS !! we are fixing build and docker files on some days.. 
 
-
-
-<<<<<<< HEAD
 SynapseGateway sits between AI agents and an existing HTTP API. Agents call the gateway. The gateway checks identity, reputation, and payment, then forwards the request to your backend. Your API stays as it is.
 
-Version **0.3.0**. C++20. GPL-3.0-only.
-=======
+Version 0.3.0. C++20. GPL-3.0-only.
 
 SYNAPSE AGENTIC GATEWAY :
 ## Features
