@@ -40,14 +40,3 @@ result = client.invoke("GET", "/api/v1/chat", "", lambda quote: Payment(tx_hash=
 
 `collection` è l'indirizzo di `payment_wallet=` stampato da `SynapseGateway check`.
 
-## Edizioni a pagamento
-
-Il sorgente 0.3.0 e questo SDK non diventano proprietari. Le edizioni enterprise si ordinano sul portale C-Tronik, pagina prodotti: <https://c-tronik.com/products/>.
-
-| Prodotto | Licenza del sorgente | Voce a pagamento |
-| --- | --- | --- |
-| SynapseGateway | GPL-3.0-only | Supporto di produzione e distribuzione enterprise. Listino da €4.800 a €24.000 l'anno, IVA esclusa |
-| SynapseMFT | protocollo LDP pubblicato a parte | Governance Suite da €6.000 l'anno, Virtual Desktop €1.200 a posto, Event Bus da €4.800 |
-| Synapse Firewall | core MIT | Console commerciale da €480 a posto. Il core WFP resta gratuito |
-
-I prezzi, la licenza perpetua dove esiste e il passo di pagamento sono sulla pagina del prodotto. Un ordine sul portale arriva fino all'importo del bonifico: la pagina non addebita una carta.
