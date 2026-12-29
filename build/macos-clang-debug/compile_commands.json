@@ -1,0 +1,410 @@
+[
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/Configuration.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/Configuration.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/Configuration.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/Configuration.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/ConfigurationManager.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/ConfigurationManager.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/ConfigurationManager.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/ConfigurationManager.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/PaymentProcessor.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/PaymentProcessor.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/PaymentProcessor.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/PaymentProcessor.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/IdentityVerifier.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/IdentityVerifier.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/IdentityVerifier.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/IdentityVerifier.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/ReputationChecker.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/ReputationChecker.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/ReputationChecker.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/ReputationChecker.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/utils/bloom_filter.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/utils/bloom_filter.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/utils/bloom_filter.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/utils/bloom_filter.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/utils/rate_limiter.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/utils/rate_limiter.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/utils/rate_limiter.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/utils/rate_limiter.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/hex.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/hex.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/hex.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/hex.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/keccak.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/keccak.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/keccak.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/keccak.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/request_signature.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/request_signature.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/request_signature.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/request_signature.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/rlp.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/rlp.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/rlp.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/rlp.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/settlement.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/settlement.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/settlement.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/settlement.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/create2.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/create2.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/create2.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/create2.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/abi_decoder.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/abi_decoder.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/abi_decoder.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/abi_decoder.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/network_selection.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/network_selection.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/network_selection.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/network_selection.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/http_rpc_client.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/http_rpc_client.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/http_rpc_client.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/http_rpc_client.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/BlockchainConnector.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/BlockchainConnector.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/BlockchainConnector.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/BlockchainConnector.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/network_monitor.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/network_monitor.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/network_monitor.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/network_monitor.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/monitoring/MetricsCollector.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/monitoring/MetricsCollector.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/monitoring/MetricsCollector.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/monitoring/MetricsCollector.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/monitoring/otlp_span.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/monitoring/otlp_span.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/monitoring/otlp_span.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/monitoring/otlp_span.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/payment_state.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/payment_state.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/payment_state.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/payment_state.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/header_policy.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/header_policy.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/header_policy.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/header_policy.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/backend_pool.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/backend_pool.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/backend_pool.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/backend_pool.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/GatewayRouter.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/GatewayRouter.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/GatewayRouter.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/GatewayRouter.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/x402_adapter.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/x402_adapter.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/x402_adapter.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/x402_adapter.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/agent_card.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/agent_card.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/agent_card.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/agent_card.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/operator_api.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/operator_api.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/operator_api.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/operator_api.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/admin_policy.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/admin_policy.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/admin_policy.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/admin_policy.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/webhook.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/webhook.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/webhook.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/webhook.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/openapi_catalog.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/openapi_catalog.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/openapi_catalog.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/openapi_catalog.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/online_check.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/online_check.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/online_check.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/online_check.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/core/payment_subscriber.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/core/payment_subscriber.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/core/payment_subscriber.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/core/payment_subscriber.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/blockchain/lab_chain.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/lab_chain.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/blockchain/lab_chain.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/blockchain/lab_chain.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/platform/resource_monitor.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/platform/resource_monitor.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/platform/resource_monitor.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/platform/resource_monitor.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/cli.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/cli.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/cli.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/cli.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/http/HttpServer.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/http/HttpServer.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/http/HttpServer.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/http/HttpServer.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_core.dir/src/http/health_probe.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/http/health_probe.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/http/health_probe.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_core.dir/src/http/health_probe.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -I/Users/ctronikstudio/Projects/SynapseGateway/sdk/cpp/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/synapse_gateway_sdk.dir/sdk/cpp/src/client.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/sdk/cpp/src/client.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/sdk/cpp/src/client.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/synapse_gateway_sdk.dir/sdk/cpp/src/client.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -I/Users/ctronikstudio/Projects/SynapseGateway/sdk/cpp/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/synapse_gateway_sdk.dir/sdk/cpp/src/http_transport.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/sdk/cpp/src/http_transport.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/sdk/cpp/src/http_transport.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/synapse_gateway_sdk.dir/sdk/cpp/src/http_transport.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_JSON_DYN_LINK -DBOOST_JSON_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/SynapseGateway.dir/src/SynapseGateway.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/src/SynapseGateway.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/src/SynapseGateway.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/SynapseGateway.dir/src/SynapseGateway.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/bloom_filter_test.dir/tests/core/bloom_filter_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/bloom_filter_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/bloom_filter_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/bloom_filter_test.dir/tests/core/bloom_filter_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/configuration_test.dir/tests/core/ConfigurationTest.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/ConfigurationTest.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/ConfigurationTest.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/configuration_test.dir/tests/core/ConfigurationTest.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/cache_test.dir/tests/core/cache_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/cache_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/cache_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/cache_test.dir/tests/core/cache_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/rate_limiter_test.dir/tests/core/rate_limiter_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/rate_limiter_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/rate_limiter_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/rate_limiter_test.dir/tests/core/rate_limiter_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/models_test.dir/tests/blockchain/models_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/models_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/models_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/models_test.dir/tests/blockchain/models_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DGATEWAY_SOURCE_DIR=\\\"/Users/ctronikstudio/Projects/SynapseGateway\\\" -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/configuration_parser_test.dir/tests/core/configuration_parser_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/configuration_parser_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/configuration_parser_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/configuration_parser_test.dir/tests/core/configuration_parser_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/utility_properties_test.dir/tests/properties/utility_properties_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/properties/utility_properties_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/properties/utility_properties_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/utility_properties_test.dir/tests/properties/utility_properties_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DGATEWAY_SOURCE_DIR=\\\"/Users/ctronikstudio/Projects/SynapseGateway\\\" -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/configuration_roundtrip_test.dir/tests/core/configuration_roundtrip_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/configuration_roundtrip_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/configuration_roundtrip_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/configuration_roundtrip_test.dir/tests/core/configuration_roundtrip_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/wallet_policy_test.dir/tests/core/wallet_policy_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/wallet_policy_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/wallet_policy_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/wallet_policy_test.dir/tests/core/wallet_policy_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/otlp_span_test.dir/tests/monitoring/otlp_span_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/monitoring/otlp_span_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/monitoring/otlp_span_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/otlp_span_test.dir/tests/monitoring/otlp_span_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/create2_test.dir/tests/blockchain/create2_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/create2_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/create2_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/create2_test.dir/tests/blockchain/create2_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/abi_decoder_test.dir/tests/blockchain/abi_decoder_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/abi_decoder_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/abi_decoder_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/abi_decoder_test.dir/tests/blockchain/abi_decoder_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/connector_test.dir/tests/blockchain/connector_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/connector_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/connector_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/connector_test.dir/tests/blockchain/connector_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/request_signature_test.dir/tests/blockchain/request_signature_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/request_signature_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/request_signature_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/request_signature_test.dir/tests/blockchain/request_signature_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/settlement_test.dir/tests/blockchain/settlement_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/settlement_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/blockchain/settlement_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/settlement_test.dir/tests/blockchain/settlement_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/payment_processor_test.dir/tests/core/payment_processor_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/payment_processor_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/payment_processor_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/payment_processor_test.dir/tests/core/payment_processor_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/identity_reputation_test.dir/tests/core/identity_reputation_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/identity_reputation_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/identity_reputation_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/identity_reputation_test.dir/tests/core/identity_reputation_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/monitoring_test.dir/tests/monitoring/monitoring_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/monitoring/monitoring_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/monitoring/monitoring_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/monitoring_test.dir/tests/monitoring/monitoring_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/header_policy_test.dir/tests/core/header_policy_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/header_policy_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/header_policy_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/header_policy_test.dir/tests/core/header_policy_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/payment_state_test.dir/tests/core/payment_state_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/payment_state_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/payment_state_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/payment_state_test.dir/tests/core/payment_state_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_router_test.dir/tests/core/gateway_router_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/gateway_router_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/gateway_router_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_router_test.dir/tests/core/gateway_router_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/cli_test.dir/tests/core/cli_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/cli_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/cli_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/cli_test.dir/tests/core/cli_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/operator_api_test.dir/tests/core/operator_api_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/operator_api_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/operator_api_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/operator_api_test.dir/tests/core/operator_api_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/lab_and_ops_test.dir/tests/core/lab_and_ops_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/lab_and_ops_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/lab_and_ops_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/lab_and_ops_test.dir/tests/core/lab_and_ops_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/backend_pool_test.dir/tests/core/backend_pool_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/core/backend_pool_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/core/backend_pool_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/backend_pool_test.dir/tests/core/backend_pool_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/gateway_flow_test.dir/tests/integration/gateway_flow_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/integration/gateway_flow_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/integration/gateway_flow_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/gateway_flow_test.dir/tests/integration/gateway_flow_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/performance_test.dir/tests/perf/performance_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/perf/performance_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/perf/performance_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/performance_test.dir/tests/perf/performance_test.cpp.o"
+},
+{
+  "directory": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug",
+  "command": "/usr/bin/clang++ -DFMT_SHARED -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -DSYNAPSE_GATEWAY_VERSION=\\\"0.3.1\\\" -I/Users/ctronikstudio/Projects/SynapseGateway/include -I/Users/ctronikstudio/Projects/SynapseGateway/sdk/cpp/include -isystem /usr/local/opt/openssl@3/include -g -std=c++20 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wsign-conversion -Wno-unused-parameter -Wno-c++98-compat -Og -g -glldb -o CMakeFiles/sdk_client_test.dir/tests/sdk/client_test.cpp.o -c /Users/ctronikstudio/Projects/SynapseGateway/tests/sdk/client_test.cpp",
+  "file": "/Users/ctronikstudio/Projects/SynapseGateway/tests/sdk/client_test.cpp",
+  "output": "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/CMakeFiles/sdk_client_test.dir/tests/sdk/client_test.cpp.o"
+}
+]

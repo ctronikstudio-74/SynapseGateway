@@ -1,0 +1,978 @@
+Start testing: Dec 29 02:13 CET
+----------------------------------------------------------
+1/28 Testing: bloom_filter_test
+1/28 Test: bloom_filter_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/bloom_filter_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"bloom_filter_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 13 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 13 tests from BloomFilterTest
+[ RUN      ] BloomFilterTest.ConstructorValidation
+[       OK ] BloomFilterTest.ConstructorValidation (0 ms)
+[ RUN      ] BloomFilterTest.BasicAddAndContains
+[       OK ] BloomFilterTest.BasicAddAndContains (0 ms)
+[ RUN      ] BloomFilterTest.ClearOperation
+[       OK ] BloomFilterTest.ClearOperation (0 ms)
+[ RUN      ] BloomFilterTest.DuplicateElements
+[       OK ] BloomFilterTest.DuplicateElements (0 ms)
+[ RUN      ] BloomFilterTest.FalsePositiveRateValidation
+Theoretical FP rate: 0.943093%
+Observed FP rate: 0.87%
+[       OK ] BloomFilterTest.FalsePositiveRateValidation (2 ms)
+[ RUN      ] BloomFilterTest.NoFalseNegatives
+[       OK ] BloomFilterTest.NoFalseNegatives (0 ms)
+[ RUN      ] BloomFilterTest.ConcurrentAdd
+[       OK ] BloomFilterTest.ConcurrentAdd (2 ms)
+[ RUN      ] BloomFilterTest.ConcurrentReadWrite
+[       OK ] BloomFilterTest.ConcurrentReadWrite (20 ms)
+[ RUN      ] BloomFilterTest.EmptyStringHandling
+[       OK ] BloomFilterTest.EmptyStringHandling (0 ms)
+[ RUN      ] BloomFilterTest.RealisticTransactionHashes
+[       OK ] BloomFilterTest.RealisticTransactionHashes (0 ms)
+[ RUN      ] BloomFilterTest.ConfigurationParameters
+[       OK ] BloomFilterTest.ConfigurationParameters (0 ms)
+[ RUN      ] BloomFilterTest.FalsePositiveRateCalculation
+[       OK ] BloomFilterTest.FalsePositiveRateCalculation (0 ms)
+[ RUN      ] BloomFilterTest.ReplayAttackPrevention
+[       OK ] BloomFilterTest.ReplayAttackPrevention (0 ms)
+[----------] 13 tests from BloomFilterTest (25 ms total)
+
+[----------] Global test environment tear-down
+[==========] 13 tests from 1 test suite ran. (25 ms total)
+[  PASSED  ] 13 tests.
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"bloom_filter_test" end time: Dec 29 02:13 CET
+"bloom_filter_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/28 Testing: configuration_test
+2/28 Test: configuration_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/configuration_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"configuration_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 12 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 12 tests from ConfigurationTest
+[ RUN      ] ConfigurationTest.NetworkEnumConversion
+[       OK ] ConfigurationTest.NetworkEnumConversion (0 ms)
+[ RUN      ] ConfigurationTest.ProofTypeEnumConversion
+[       OK ] ConfigurationTest.ProofTypeEnumConversion (0 ms)
+[ RUN      ] ConfigurationTest.EndpointConfigStructure
+[       OK ] ConfigurationTest.EndpointConfigStructure (0 ms)
+[ RUN      ] ConfigurationTest.BlockchainNetworkConfigStructure
+[       OK ] ConfigurationTest.BlockchainNetworkConfigStructure (0 ms)
+[ RUN      ] ConfigurationTest.ServerConfigStructure
+[       OK ] ConfigurationTest.ServerConfigStructure (0 ms)
+[ RUN      ] ConfigurationTest.CacheConfigStructure
+[       OK ] ConfigurationTest.CacheConfigStructure (0 ms)
+[ RUN      ] ConfigurationTest.SecurityConfigStructure
+[       OK ] ConfigurationTest.SecurityConfigStructure (0 ms)
+[ RUN      ] ConfigurationTest.MonitoringConfigStructure
+[       OK ] ConfigurationTest.MonitoringConfigStructure (0 ms)
+[ RUN      ] ConfigurationTest.CompleteConfigurationStructure
+[       OK ] ConfigurationTest.CompleteConfigurationStructure (0 ms)
+[ RUN      ] ConfigurationTest.MultipleProofTypesConfiguration
+[       OK ] ConfigurationTest.MultipleProofTypesConfiguration (0 ms)
+[ RUN      ] ConfigurationTest.MultipleNetworksConfiguration
+[       OK ] ConfigurationTest.MultipleNetworksConfiguration (0 ms)
+[ RUN      ] ConfigurationTest.ZeroPriceEndpointConfiguration
+[       OK ] ConfigurationTest.ZeroPriceEndpointConfiguration (0 ms)
+[----------] 12 tests from ConfigurationTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 12 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 12 tests.
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"configuration_test" end time: Dec 29 02:13 CET
+"configuration_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/28 Testing: cache_test
+3/28 Test: cache_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/cache_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"cache_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from CacheTest
+[ RUN      ] CacheTest.RejectsInvalidConstruction
+[       OK ] CacheTest.RejectsInvalidConstruction (0 ms)
+[ RUN      ] CacheTest.GetPutAndMiss
+[       OK ] CacheTest.GetPutAndMiss (0 ms)
+[ RUN      ] CacheTest.ExpiresAfterTtl
+[       OK ] CacheTest.ExpiresAfterTtl (0 ms)
+[ RUN      ] CacheTest.CustomTtlOverridesDefault
+[       OK ] CacheTest.CustomTtlOverridesDefault (0 ms)
+[ RUN      ] CacheTest.EvictsLeastRecentlyUsed
+[       OK ] CacheTest.EvictsLeastRecentlyUsed (0 ms)
+[ RUN      ] CacheTest.UpdatingExistingKeyDoesNotGrowOrEvict
+[       OK ] CacheTest.UpdatingExistingKeyDoesNotGrowOrEvict (0 ms)
+[ RUN      ] CacheTest.RemoveAndClear
+[       OK ] CacheTest.RemoveAndClear (0 ms)
+[ RUN      ] CacheTest.ConcurrentPutAndGet
+[       OK ] CacheTest.ConcurrentPutAndGet (0 ms)
+[----------] 8 tests from CacheTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 8 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 8 tests.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"cache_test" end time: Dec 29 02:13 CET
+"cache_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/28 Testing: rate_limiter_test
+4/28 Test: rate_limiter_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/rate_limiter_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"rate_limiter_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from RateLimiterTest
+[ RUN      ] RateLimiterTest.AllowsRequestsUnderTheLimit
+[       OK ] RateLimiterTest.AllowsRequestsUnderTheLimit (0 ms)
+[ RUN      ] RateLimiterTest.SlidingWindowDropsExpiredTimestamps
+[       OK ] RateLimiterTest.SlidingWindowDropsExpiredTimestamps (0 ms)
+[ RUN      ] RateLimiterTest.LimitsAreIndependentPerWallet
+[       OK ] RateLimiterTest.LimitsAreIndependentPerWallet (0 ms)
+[ RUN      ] RateLimiterTest.PerWalletLimitOverride
+[       OK ] RateLimiterTest.PerWalletLimitOverride (0 ms)
+[ RUN      ] RateLimiterTest.ZeroLimitRejectsEveryRequest
+[       OK ] RateLimiterTest.ZeroLimitRejectsEveryRequest (0 ms)
+[ RUN      ] RateLimiterTest.ConcurrentChecksDoNotCorruptTheWindow
+[       OK ] RateLimiterTest.ConcurrentChecksDoNotCorruptTheWindow (0 ms)
+[----------] 6 tests from RateLimiterTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 6 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 6 tests.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"rate_limiter_test" end time: Dec 29 02:13 CET
+"rate_limiter_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/28 Testing: models_test
+5/28 Test: models_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/models_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"models_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from BlockchainModelsTest
+[ RUN      ] BlockchainModelsTest.TransactionRoundTripEquality
+[       OK ] BlockchainModelsTest.TransactionRoundTripEquality (0 ms)
+[ RUN      ] BlockchainModelsTest.IdentityAndReputationFields
+[       OK ] BlockchainModelsTest.IdentityAndReputationFields (0 ms)
+[ RUN      ] BlockchainModelsTest.AgentMetadataCarriesPaymentContext
+[       OK ] BlockchainModelsTest.AgentMetadataCarriesPaymentContext (0 ms)
+[----------] 3 tests from BlockchainModelsTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 3 tests.
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"models_test" end time: Dec 29 02:13 CET
+"models_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/28 Testing: configuration_parser_test
+6/28 Test: configuration_parser_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/configuration_parser_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"configuration_parser_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 7 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 7 tests from ConfigurationParserTest
+[ RUN      ] ConfigurationParserTest.LoadsExampleConfiguration
+[       OK ] ConfigurationParserTest.LoadsExampleConfiguration (0 ms)
+[ RUN      ] ConfigurationParserTest.MissingFileReportsPath
+[       OK ] ConfigurationParserTest.MissingFileReportsPath (0 ms)
+[ RUN      ] ConfigurationParserTest.SyntaxErrorIncludesLineNumber
+[       OK ] ConfigurationParserTest.SyntaxErrorIncludesLineNumber (0 ms)
+[ RUN      ] ConfigurationParserTest.MissingRequiredKeyIncludesLineNumber
+[       OK ] ConfigurationParserTest.MissingRequiredKeyIncludesLineNumber (0 ms)
+[ RUN      ] ConfigurationParserTest.RejectsUnknownNetworkWithLineNumber
+[       OK ] ConfigurationParserTest.RejectsUnknownNetworkWithLineNumber (0 ms)
+[ RUN      ] ConfigurationParserTest.CheckReportsTheCollectionAddress
+[       OK ] ConfigurationParserTest.CheckReportsTheCollectionAddress (1 ms)
+[ RUN      ] ConfigurationParserTest.RuntimeEnvironmentOverlaysTheBriefVariables
+[       OK ] ConfigurationParserTest.RuntimeEnvironmentOverlaysTheBriefVariables (0 ms)
+[----------] 7 tests from ConfigurationParserTest (3 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 1 test suite ran. (3 ms total)
+[  PASSED  ] 7 tests.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"configuration_parser_test" end time: Dec 29 02:13 CET
+"configuration_parser_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/28 Testing: utility_properties_test
+7/28 Test: utility_properties_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/utility_properties_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"utility_properties_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from UtilityProperties
+[ RUN      ] UtilityProperties.ReplayMembershipAndFalsePositiveBound
+[       OK ] UtilityProperties.ReplayMembershipAndFalsePositiveBound (12 ms)
+[ RUN      ] UtilityProperties.CacheTtlAndLru
+[       OK ] UtilityProperties.CacheTtlAndLru (0 ms)
+[ RUN      ] UtilityProperties.RateLimitSlidingWindow
+[       OK ] UtilityProperties.RateLimitSlidingWindow (0 ms)
+[----------] 3 tests from UtilityProperties (13 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (13 ms total)
+[  PASSED  ] 3 tests.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"utility_properties_test" end time: Dec 29 02:13 CET
+"utility_properties_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/28 Testing: configuration_roundtrip_test
+8/28 Test: configuration_roundtrip_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/configuration_roundtrip_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"configuration_roundtrip_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 5 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from ConfigurationRoundTrip
+[ RUN      ] ConfigurationRoundTrip.ExampleFileValidates
+[       OK ] ConfigurationRoundTrip.ExampleFileValidates (0 ms)
+[ RUN      ] ConfigurationRoundTrip.PropertyParseSerializeParse
+[       OK ] ConfigurationRoundTrip.PropertyParseSerializeParse (14 ms)
+[----------] 2 tests from ConfigurationRoundTrip (14 ms total)
+
+[----------] 2 tests from ConfigurationValidation
+[ RUN      ] ConfigurationValidation.InvalidTrustThresholdNamesTheFieldAndLine
+[       OK ] ConfigurationValidation.InvalidTrustThresholdNamesTheFieldAndLine (0 ms)
+[ RUN      ] ConfigurationValidation.InMemoryErrorNamesTheField
+[       OK ] ConfigurationValidation.InMemoryErrorNamesTheField (0 ms)
+[----------] 2 tests from ConfigurationValidation (0 ms total)
+
+[----------] 1 test from ConfigurationHotReload
+[ RUN      ] ConfigurationHotReload.AppliesFileChangeWithinThePollWindow
+[       OK ] ConfigurationHotReload.AppliesFileChangeWithinThePollWindow (56 ms)
+[----------] 1 test from ConfigurationHotReload (56 ms total)
+
+[----------] Global test environment tear-down
+[==========] 5 tests from 3 test suites ran. (72 ms total)
+[  PASSED  ] 5 tests.
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"configuration_roundtrip_test" end time: Dec 29 02:13 CET
+"configuration_roundtrip_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/28 Testing: wallet_policy_test
+9/28 Test: wallet_policy_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/wallet_policy_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"wallet_policy_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from WalletPolicyTest
+[ RUN      ] WalletPolicyTest.DenylistAndAllowlistCompareAddressesIgnoringCase
+[       OK ] WalletPolicyTest.DenylistAndAllowlistCompareAddressesIgnoringCase (0 ms)
+[ RUN      ] WalletPolicyTest.MinimumNftAgeIsDisabledAtZero
+[       OK ] WalletPolicyTest.MinimumNftAgeIsDisabledAtZero (0 ms)
+[----------] 2 tests from WalletPolicyTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 2 tests.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"wallet_policy_test" end time: Dec 29 02:13 CET
+"wallet_policy_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/28 Testing: otlp_span_test
+10/28 Test: otlp_span_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/otlp_span_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"otlp_span_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from OtlpSpanTest
+[ RUN      ] OtlpSpanTest.JsonCarriesTraceIdentityAndStatus
+[       OK ] OtlpSpanTest.JsonCarriesTraceIdentityAndStatus (0 ms)
+[----------] 1 test from OtlpSpanTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"otlp_span_test" end time: Dec 29 02:13 CET
+"otlp_span_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+11/28 Testing: create2_test
+11/28 Test: create2_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/create2_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"create2_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 2 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from KeccakTest
+[ RUN      ] KeccakTest.EmptyStringMatchesEthereumVector
+[       OK ] KeccakTest.EmptyStringMatchesEthereumVector (1 ms)
+[----------] 1 test from KeccakTest (2 ms total)
+
+[----------] 1 test from Create2Wallet
+[ RUN      ] Create2Wallet.SameSeedIsStableAcrossNetworks
+[       OK ] Create2Wallet.SameSeedIsStableAcrossNetworks (3 ms)
+[----------] 1 test from Create2Wallet (3 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 2 test suites ran. (5 ms total)
+[  PASSED  ] 2 tests.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"create2_test" end time: Dec 29 02:13 CET
+"create2_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/28 Testing: abi_decoder_test
+12/28 Test: abi_decoder_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/abi_decoder_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"abi_decoder_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from AbiDecoderTest
+[ RUN      ] AbiDecoderTest.StandardSummaryCallHasEmptyDynamicTails
+[       OK ] AbiDecoderTest.StandardSummaryCallHasEmptyDynamicTails (1 ms)
+[ RUN      ] AbiDecoderTest.BalanceOfSelectorAndHexDecimal
+[       OK ] AbiDecoderTest.BalanceOfSelectorAndHexDecimal (0 ms)
+[ RUN      ] AbiDecoderTest.IdentityAndReputationRoundTrip
+[       OK ] AbiDecoderTest.IdentityAndReputationRoundTrip (0 ms)
+[----------] 3 tests from AbiDecoderTest (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (2 ms total)
+[  PASSED  ] 3 tests.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"abi_decoder_test" end time: Dec 29 02:13 CET
+"abi_decoder_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/28 Testing: connector_test
+13/28 Test: connector_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/connector_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"connector_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 7 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from HttpRpcClientTest
+[ RUN      ] HttpRpcClientTest.RejectsMalformedUrl
+[       OK ] HttpRpcClientTest.RejectsMalformedUrl (19 ms)
+[----------] 1 test from HttpRpcClientTest (19 ms total)
+
+[----------] 6 tests from BlockchainConnectorTest
+[ RUN      ] BlockchainConnectorTest.MissingTransactionMetadataIsRejected
+[       OK ] BlockchainConnectorTest.MissingTransactionMetadataIsRejected (0 ms)
+[ RUN      ] BlockchainConnectorTest.ParsesFinalizedTransferAndSelectsCheapestHealthyNetwork
+[       OK ] BlockchainConnectorTest.ParsesFinalizedTransferAndSelectsCheapestHealthyNetwork (0 ms)
+[ RUN      ] BlockchainConnectorTest.AcceptsErc1271MagicValue
+[       OK ] BlockchainConnectorTest.AcceptsErc1271MagicValue (0 ms)
+[ RUN      ] BlockchainConnectorTest.FailedRpcMarksNetworkUnhealthy
+[       OK ] BlockchainConnectorTest.FailedRpcMarksNetworkUnhealthy (0 ms)
+[ RUN      ] BlockchainConnectorTest.BroadcastsAnEip1559Authorization
+[       OK ] BlockchainConnectorTest.BroadcastsAnEip1559Authorization (2 ms)
+[ RUN      ] BlockchainConnectorTest.StandardAbiReadsOwnerAndSummary
+[       OK ] BlockchainConnectorTest.StandardAbiReadsOwnerAndSummary (0 ms)
+[----------] 6 tests from BlockchainConnectorTest (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 2 test suites ran. (22 ms total)
+[  PASSED  ] 7 tests.
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"connector_test" end time: Dec 29 02:13 CET
+"connector_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/28 Testing: request_signature_test
+14/28 Test: request_signature_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/request_signature_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"request_signature_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RequestSignatureTest
+[ RUN      ] RequestSignatureTest.PrivateKeyOneRecoversTheSignedRequest
+[       OK ] RequestSignatureTest.PrivateKeyOneRecoversTheSignedRequest (6 ms)
+[----------] 1 test from RequestSignatureTest (6 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (6 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"request_signature_test" end time: Dec 29 02:13 CET
+"request_signature_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/28 Testing: settlement_test
+15/28 Test: settlement_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/settlement_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"settlement_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from SettlementTest
+[ RUN      ] SettlementTest.RlpEncodesTheClassicListVector
+[       OK ] SettlementTest.RlpEncodesTheClassicListVector (0 ms)
+[ RUN      ] SettlementTest.AuthorizationDigestRecoversTheSigner
+[       OK ] SettlementTest.AuthorizationDigestRecoversTheSigner (5 ms)
+[----------] 2 tests from SettlementTest (5 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (5 ms total)
+[  PASSED  ] 2 tests.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"settlement_test" end time: Dec 29 02:13 CET
+"settlement_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+16/28 Testing: payment_processor_test
+16/28 Test: payment_processor_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/payment_processor_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"payment_processor_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 11 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from PaymentAmountProperty
+[ RUN      ] PaymentAmountProperty.AcceptsWithinOneTenthPercent
+[       OK ] PaymentAmountProperty.AcceptsWithinOneTenthPercent (0 ms)
+[----------] 1 test from PaymentAmountProperty (0 ms total)
+
+[----------] 10 tests from PaymentProcessorTest
+[ RUN      ] PaymentProcessorTest.ReferenceIdsAreUniqueAcrossThreads
+[       OK ] PaymentProcessorTest.ReferenceIdsAreUniqueAcrossThreads (1 ms)
+[ RUN      ] PaymentProcessorTest.VerifiesOnceThenCachesThenRejectsReplay
+[       OK ] PaymentProcessorTest.VerifiesOnceThenCachesThenRejectsReplay (0 ms)
+[ RUN      ] PaymentProcessorTest.ZeroPriceSkipsTheChainAndShortPaymentIsRejected
+[       OK ] PaymentProcessorTest.ZeroPriceSkipsTheChainAndShortPaymentIsRejected (0 ms)
+[ RUN      ] PaymentProcessorTest.RequiresConfiguredUsdcFromTheAgentWallet
+[       OK ] PaymentProcessorTest.RequiresConfiguredUsdcFromTheAgentWallet (0 ms)
+[ RUN      ] PaymentProcessorTest.HashPaysOnlyTheQuotedPathDuringTheCacheWindow
+[       OK ] PaymentProcessorTest.HashPaysOnlyTheQuotedPathDuringTheCacheWindow (0 ms)
+[ RUN      ] PaymentProcessorTest.RefundIsBlockedWhenGasConsumesThePayment
+[       OK ] PaymentProcessorTest.RefundIsBlockedWhenGasConsumesThePayment (0 ms)
+[ RUN      ] PaymentProcessorTest.AuthorizationBroadcastIsVerifiedOnce
+[       OK ] PaymentProcessorTest.AuthorizationBroadcastIsVerifiedOnce (7 ms)
+[ RUN      ] PaymentProcessorTest.OnChainRefundClosesOnlyAfterTheReceipt
+[       OK ] PaymentProcessorTest.OnChainRefundClosesOnlyAfterTheReceipt (2 ms)
+[ RUN      ] PaymentProcessorTest.PrepaidDepositIsDebitedOnce
+[       OK ] PaymentProcessorTest.PrepaidDepositIsDebitedOnce (0 ms)
+[ RUN      ] PaymentProcessorTest.ExtraStablecoinSettlesAtItsOwnDecimals
+[       OK ] PaymentProcessorTest.ExtraStablecoinSettlesAtItsOwnDecimals (0 ms)
+[----------] 10 tests from PaymentProcessorTest (14 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 2 test suites ran. (14 ms total)
+[  PASSED  ] 11 tests.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"payment_processor_test" end time: Dec 29 02:13 CET
+"payment_processor_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/28 Testing: identity_reputation_test
+17/28 Test: identity_reputation_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/identity_reputation_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"identity_reputation_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 4 tests from 4 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from WalletExtractionProperty
+[ RUN      ] WalletExtractionProperty.ReadsAddressFromAnySupportedSource
+[       OK ] WalletExtractionProperty.ReadsAddressFromAnySupportedSource (0 ms)
+[----------] 1 test from WalletExtractionProperty (0 ms total)
+
+[----------] 1 test from IdentityVerifierTest
+[ RUN      ] IdentityVerifierTest.CachesNftMetadata
+[       OK ] IdentityVerifierTest.CachesNftMetadata (0 ms)
+[----------] 1 test from IdentityVerifierTest (0 ms total)
+
+[----------] 1 test from TrustScoreProperty
+[ RUN      ] TrustScoreProperty.WeightedSumStaysInsideUnitInterval
+[       OK ] TrustScoreProperty.WeightedSumStaysInsideUnitInterval (0 ms)
+[----------] 1 test from TrustScoreProperty (0 ms total)
+
+[----------] 1 test from ReputationCheckerTest
+[ RUN      ] ReputationCheckerTest.NewAgentPolicyAndProofTimeout
+[       OK ] ReputationCheckerTest.NewAgentPolicyAndProofTimeout (0 ms)
+[----------] 1 test from ReputationCheckerTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 4 test suites ran. (0 ms total)
+[  PASSED  ] 4 tests.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"identity_reputation_test" end time: Dec 29 02:13 CET
+"identity_reputation_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/28 Testing: monitoring_test
+18/28 Test: monitoring_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/monitoring_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"monitoring_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from MetricsCollectorTest
+[ RUN      ] MetricsCollectorTest.RecordsRequestsAndNetworkHealth
+[       OK ] MetricsCollectorTest.RecordsRequestsAndNetworkHealth (0 ms)
+[----------] 1 test from MetricsCollectorTest (0 ms total)
+
+[----------] 1 test from HealthReportTest
+[ RUN      ] HealthReportTest.Returns503WhenAnyNetworkIsDown
+[       OK ] HealthReportTest.Returns503WhenAnyNetworkIsDown (0 ms)
+[----------] 1 test from HealthReportTest (0 ms total)
+
+[----------] 1 test from LoggerTest
+[ RUN      ] LoggerTest.EmitsJsonRequestAndSecurityEvents
+[       OK ] LoggerTest.EmitsJsonRequestAndSecurityEvents (0 ms)
+[----------] 1 test from LoggerTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 3 test suites ran. (0 ms total)
+[  PASSED  ] 3 tests.
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"monitoring_test" end time: Dec 29 02:13 CET
+"monitoring_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/28 Testing: header_policy_test
+19/28 Test: header_policy_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/header_policy_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"header_policy_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from HeaderPolicyProperty
+[ RUN      ] HeaderPolicyProperty.PreservesNonPaymentHeaders
+[       OK ] HeaderPolicyProperty.PreservesNonPaymentHeaders (0 ms)
+[ RUN      ] HeaderPolicyProperty.StripsInjectionCharacters
+[       OK ] HeaderPolicyProperty.StripsInjectionCharacters (0 ms)
+[----------] 2 tests from HeaderPolicyProperty (0 ms total)
+
+[----------] 1 test from HeaderPolicyTest
+[ RUN      ] HeaderPolicyTest.RequiresASignatureToken
+[       OK ] HeaderPolicyTest.RequiresASignatureToken (0 ms)
+[----------] 1 test from HeaderPolicyTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 2 test suites ran. (0 ms total)
+[  PASSED  ] 3 tests.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"header_policy_test" end time: Dec 29 02:13 CET
+"header_policy_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+20/28 Testing: payment_state_test
+20/28 Test: payment_state_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/payment_state_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"payment_state_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 2 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from PaymentStateProperty
+[ RUN      ] PaymentStateProperty.RoundTripsPendingVerification
+[       OK ] PaymentStateProperty.RoundTripsPendingVerification (6 ms)
+[----------] 1 test from PaymentStateProperty (6 ms total)
+
+[----------] 1 test from ConfigurationEnvironment
+[ RUN      ] ConfigurationEnvironment.ExpandsPlaceholdersAndKeepsMissingNames
+[       OK ] ConfigurationEnvironment.ExpandsPlaceholdersAndKeepsMissingNames (0 ms)
+[----------] 1 test from ConfigurationEnvironment (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 2 test suites ran. (6 ms total)
+[  PASSED  ] 2 tests.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"payment_state_test" end time: Dec 29 02:13 CET
+"payment_state_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+21/28 Testing: gateway_router_test
+21/28 Test: gateway_router_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/gateway_router_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"gateway_router_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 4 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 4 tests from GatewayRouterTest
+[ RUN      ] GatewayRouterTest.RejectsMissingSignatureWalletAndEnforcesThePipeline
+[       OK ] GatewayRouterTest.RejectsMissingSignatureWalletAndEnforcesThePipeline (289 ms)
+[ RUN      ] GatewayRouterTest.EdgeAuthMcpAndFiltersStayOnTheDecisionPath
+[       OK ] GatewayRouterTest.EdgeAuthMcpAndFiltersStayOnTheDecisionPath (9 ms)
+[ RUN      ] GatewayRouterTest.QuoteNetworkAndRefundsFollowARejectedPaidRetry
+[       OK ] GatewayRouterTest.QuoteNetworkAndRefundsFollowARejectedPaidRetry (12 ms)
+[ RUN      ] GatewayRouterTest.AgentCardAndX402ChallengeStayPublicAndCompatible
+[       OK ] GatewayRouterTest.AgentCardAndX402ChallengeStayPublicAndCompatible (9 ms)
+[----------] 4 tests from GatewayRouterTest (321 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 1 test suite ran. (321 ms total)
+[  PASSED  ] 4 tests.
+<end of output>
+Test time =   0.79 sec
+----------------------------------------------------------
+Test Passed.
+"gateway_router_test" end time: Dec 29 02:13 CET
+"gateway_router_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+22/28 Testing: cli_test
+22/28 Test: cli_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/cli_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"cli_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from CliTest
+[ RUN      ] CliTest.DefaultRunUsesTheDevelopmentConfig
+[       OK ] CliTest.DefaultRunUsesTheDevelopmentConfig (0 ms)
+[ RUN      ] CliTest.HelpVersionAndUnknownFlags
+[       OK ] CliTest.HelpVersionAndUnknownFlags (0 ms)
+[ RUN      ] CliTest.CheckRoutesAndExplicitConfig
+[       OK ] CliTest.CheckRoutesAndExplicitConfig (0 ms)
+[ RUN      ] CliTest.HealthcheckPort
+[       OK ] CliTest.HealthcheckPort (0 ms)
+[ RUN      ] CliTest.HelpTextNamesThePublicCommands
+[       OK ] CliTest.HelpTextNamesThePublicCommands (38 ms)
+[----------] 5 tests from CliTest (45 ms total)
+
+[----------] Global test environment tear-down
+[==========] 5 tests from 1 test suite ran. (55 ms total)
+[  PASSED  ] 5 tests.
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"cli_test" end time: Dec 29 02:13 CET
+"cli_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+23/28 Testing: operator_api_test
+23/28 Test: operator_api_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/operator_api_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"operator_api_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from OperatorApiTest
+[ RUN      ] OperatorApiTest.QueryAndPublicPaths
+[       OK ] OperatorApiTest.QueryAndPublicPaths (0 ms)
+[ RUN      ] OperatorApiTest.LandingStatusQuoteAndOpenApi
+[       OK ] OperatorApiTest.LandingStatusQuoteAndOpenApi (0 ms)
+[ RUN      ] OperatorApiTest.CorsAndRequestIdHeaders
+[       OK ] OperatorApiTest.CorsAndRequestIdHeaders (0 ms)
+[----------] 3 tests from OperatorApiTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 3 tests.
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"operator_api_test" end time: Dec 29 02:13 CET
+"operator_api_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+24/28 Testing: lab_and_ops_test
+24/28 Test: lab_and_ops_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/lab_and_ops_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"lab_and_ops_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from LabChainTest
+[ RUN      ] LabChainTest.SettlesWellFormedHashesAndLocalIdentity
+[       OK ] LabChainTest.SettlesWellFormedHashesAndLocalIdentity (0 ms)
+[----------] 1 test from LabChainTest (0 ms total)
+
+[----------] 1 test from OpsRouterTest
+[ RUN      ] OpsRouterTest.LiveReadyLedgerLimitsFailoverAndAdmin
+[       OK ] OpsRouterTest.LiveReadyLedgerLimitsFailoverAndAdmin (0 ms)
+[----------] 1 test from OpsRouterTest (0 ms total)
+
+[----------] 1 test from OpenApiCatalogTest
+[ RUN      ] OpenApiCatalogTest.ImportsPathsAndPrintsToml
+[       OK ] OpenApiCatalogTest.ImportsPathsAndPrintsToml (0 ms)
+[----------] 1 test from OpenApiCatalogTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 3 test suites ran. (1 ms total)
+[  PASSED  ] 3 tests.
+<end of output>
+Test time =   0.47 sec
+----------------------------------------------------------
+Test Passed.
+"lab_and_ops_test" end time: Dec 29 02:13 CET
+"lab_and_ops_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+25/28 Testing: backend_pool_test
+25/28 Test: backend_pool_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/backend_pool_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"backend_pool_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from BackendPoolTest
+[ RUN      ] BackendPoolTest.KeepsAtLeastTenSlotsAndReusesConnections
+[       OK ] BackendPoolTest.KeepsAtLeastTenSlotsAndReusesConnections (19 ms)
+[----------] 1 test from BackendPoolTest (19 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (19 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"backend_pool_test" end time: Dec 29 02:13 CET
+"backend_pool_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+26/28 Testing: gateway_flow_test
+26/28 Test: gateway_flow_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/gateway_flow_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"gateway_flow_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from GatewayFlow
+[ RUN      ] GatewayFlow.NetworkFailoverDropsUnhealthyChains
+[       OK ] GatewayFlow.NetworkFailoverDropsUnhealthyChains (93 ms)
+[ RUN      ] GatewayFlow.HttpPipelineCoversPaymentIdentityAndRefunds
+[2026-12-29 02:13:23.960] [info] {"duration_us":36,"endpoint":"/health","event":"request","payment_amount":0.0,"reputation_score":0.0,"request_id":"req-1","response_status":200,"wallet_address":""}
+[2026-12-29 02:13:23.962] [warning] {"event":"security","event_type":"missing_signature","reason":"agent signature header is absent","wallet_address":""}
+[2026-12-29 02:13:23.962] [info] {"duration_us":41,"endpoint":"/api/free","event":"request","payment_amount":0.0,"reputation_score":0.0,"request_id":"req-2","response_status":401,"wallet_address":""}
+[2026-12-29 02:13:23.987] [info] {"duration_us":19536,"endpoint":"/api/free","event":"request","payment_amount":0.0,"reputation_score":0.9990049751243781,"request_id":"req-3","response_status":200,"wallet_address":"0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"}
+[2026-12-29 02:13:23.992] [info] {"duration_us":1417,"endpoint":"/api/paid","event":"request","payment_amount":0.001,"reputation_score":0.9990049751243781,"request_id":"req-4","response_status":402,"wallet_address":"0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"}
+[2026-12-29 02:13:23.992] [info] configuration reload applied to in-flight requests
+[2026-12-29 02:13:23.994] [info] {"duration_us":1282,"endpoint":"/api/paid","event":"request","payment_amount":0.25,"reputation_score":0.9990049751243781,"request_id":"req-5","response_status":402,"wallet_address":"0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"}
+[2026-12-29 02:13:24.000] [warning] {"event":"security","event_type":"identity_rejected","reason":"wallet does not hold an identity NFT","wallet_address":"0x2b5ad5c4795c026514f8317c7a215e218dccd6cf"}
+[2026-12-29 02:13:24.000] [info] {"duration_us":1164,"endpoint":"/api/free","event":"request","payment_amount":0.0,"reputation_score":0.0,"request_id":"req-6","response_status":403,"wallet_address":"0x2b5ad5c4795c026514f8317c7a215e218dccd6cf"}
+[2026-12-29 02:13:24.001] [info] configuration reload applied to in-flight requests
+[2026-12-29 02:13:24.007] [info] {"duration_us":1455,"endpoint":"/api/paid","event":"request","payment_amount":0.001,"reputation_score":0.9990049751243781,"request_id":"req-7","response_status":502,"wallet_address":"0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"}
+[2026-12-29 02:13:24.013] [info] {"duration_us":1032,"endpoint":"/v1/refunds","event":"request","payment_amount":0.001,"reputation_score":0.0,"request_id":"req-8","response_status":200,"wallet_address":"0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"}
+[2026-12-29 02:13:24.013] [info] initiating graceful shutdown
+[2026-12-29 02:13:24.013] [info] in-flight requests remaining: 0
+[2026-12-29 02:13:24.013] [info] graceful shutdown complete
+[       OK ] GatewayFlow.HttpPipelineCoversPaymentIdentityAndRefunds (80 ms)
+[----------] 2 tests from GatewayFlow (173 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (173 ms total)
+[  PASSED  ] 2 tests.
+<end of output>
+Test time =   0.24 sec
+----------------------------------------------------------
+Test Passed.
+"gateway_flow_test" end time: Dec 29 02:13 CET
+"gateway_flow_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+27/28 Testing: performance_test
+27/28 Test: performance_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/performance_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"performance_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PerformanceBenchmark
+[ RUN      ] PerformanceBenchmark.VerificationStaysInsideTheLatencyBudget
+verification throughput 1068.03 req/s, p95 1.01148 ms
+warm-cache proxy p95 0.994593 ms
+[       OK ] PerformanceBenchmark.VerificationStaysInsideTheLatencyBudget (2343 ms)
+[----------] 1 test from PerformanceBenchmark (2343 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2343 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   2.40 sec
+----------------------------------------------------------
+Test Passed.
+"performance_test" end time: Dec 29 02:13 CET
+"performance_test" time elapsed: 00:00:02
+----------------------------------------------------------
+
+28/28 Testing: sdk_client_test
+28/28 Test: sdk_client_test
+Command: "/Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug/sdk_client_test"
+Directory: /Users/ctronikstudio/Projects/SynapseGateway/build/macos-clang-debug
+"sdk_client_test" start time: Dec 29 02:13 CET
+Output:
+----------------------------------------------------------
+Running main() from /private/tmp/googletest-20260810-2330-60k5n5/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 4 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 4 tests from SdkClient
+[ RUN      ] SdkClient.HealthAndCatalogSkipTheSignature
+[       OK ] SdkClient.HealthAndCatalogSkipTheSignature (2 ms)
+[ RUN      ] SdkClient.PaidRetryResignsTheIssuedQuote
+[       OK ] SdkClient.PaidRetryResignsTheIssuedQuote (5 ms)
+[ RUN      ] SdkClient.CreditsRefundsAndEdgeDecisionUseTheAgentRoutes
+[       OK ] SdkClient.CreditsRefundsAndEdgeDecisionUseTheAgentRoutes (7 ms)
+[ RUN      ] SdkClient.McpInitializePostsJsonRpc
+[       OK ] SdkClient.McpInitializePostsJsonRpc (0 ms)
+[----------] 4 tests from SdkClient (15 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 1 test suite ran. (15 ms total)
+[  PASSED  ] 4 tests.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_client_test" end time: Dec 29 02:13 CET
+"sdk_client_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 29 02:13 CET
