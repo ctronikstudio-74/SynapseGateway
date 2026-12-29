@@ -40,6 +40,20 @@ Open [http://127.0.0.1:8787](http://127.0.0.1:8787).
 
 The enterprise demo config sets `admin.token = enterprise-demo-token`. Policy Studio uses that token. Change it before any shared deployment.
 
+## Screenshots
+
+![Control](../docs/screenshots/dashboard-control.png)
+
+![Policy Studio](../docs/screenshots/dashboard-policy.png)
+
+![Agent Workbench](../docs/screenshots/dashboard-workbench.png)
+
+![Reputation Board](../docs/screenshots/dashboard-reputation.png)
+
+![Alert Relay](../docs/screenshots/dashboard-alerts.png)
+
+![Ledger Desk](../docs/screenshots/dashboard-ledger.png)
+
 ## License
 
 Settings shows an evaluation key for this build. Activate it to mark the tenant as licensed. Keys are HMAC-signed and checked offline.

@@ -22,6 +22,22 @@ Version 0.3.1. C++20. GPL-3.0-only. CTronik Studio software production.
 
 Use it when agents should pay per call with a stablecoin, prove an ERC-8004 identity, and reach a service you already run. Kong, Envoy, and nginx can stay in front: SynapseGateway also answers `GET /v1/auth` as the allow/deny decision for those proxies.
 
+## Dashboard
+
+Synapse Enterprise is the commercial control plane for a running gateway. Open `http://127.0.0.1:8787` after starting the demo backend, the gateway, and the suite. See [enterprise/README.md](enterprise/README.md).
+
+![Synapse Enterprise Control dashboard](docs/screenshots/dashboard-control.png)
+
+![Policy Studio](docs/screenshots/dashboard-policy.png)
+
+![Agent Workbench](docs/screenshots/dashboard-workbench.png)
+
+![Reputation Board](docs/screenshots/dashboard-reputation.png)
+
+![Alert Relay](docs/screenshots/dashboard-alerts.png)
+
+![Ledger Desk](docs/screenshots/dashboard-ledger.png)
+
 ## What happens on a call
 
 1. The agent signs the request (`X-Agent-Signature`, EIP-712 domain `AgentGateway` version `1`).
