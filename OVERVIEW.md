@@ -101,4 +101,6 @@ SynapseGateway/
 
 ## License
 
-GPL-3.0-only. See [LICENSE.md](LICENSE.md). Enterprise distribution: <https://c-tronik.com/products/>.
+CTronik Studio software production. Ivan Rovano, ctronikstudio@gmail.com.
+
+SynapseGateway is GPL-3.0-only free software. See [LICENSE.md](LICENSE.md) and [COPYRIGHT.md](COPYRIGHT.md). Synapse Enterprise is a separate paid product: [enterprise/LICENSE](enterprise/LICENSE). Distribution: <https://c-tronik.com/products/>.

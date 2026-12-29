@@ -120,7 +120,7 @@ Error bodies keep `error` and add `hint`. Every response includes `X-Request-Id`
 
 ## SDK
 
-The same calls are wrapped for C++, Python, TypeScript, Java, C#, and Lua in [sdk/README.md](../sdk/README.md). Paid support and the enterprise distribution are listed at <https://c-tronik.com/products/>, next to SynapseMFT and Synapse Firewall.
+The same calls are wrapped for C++, Python, TypeScript, Java, C#, and Lua in [sdk/README.md](../sdk/README.md). Paid support and the enterprise distribution are listed at <https://c-tronik.com/products/>, next to SynapseMFT and Synapse Firewall. Contact Ivan Rovano at ctronikstudio@gmail.com. SynapseGateway itself stays GPL-3.0-only free software.
 
 ## Check
 

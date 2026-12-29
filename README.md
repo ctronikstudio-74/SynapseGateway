@@ -2,7 +2,7 @@
 
 SynapseGateway sits between AI agents and an HTTP API you already run. Agents call the gateway. The gateway checks identity, reputation, and payment, then forwards the request to your backend. Your API stays as it is.
 
-Version 0.3.1. C++20. GPL-3.0-only.
+Version 0.3.1. C++20. GPL-3.0-only. CTronik Studio software production.
 
 ```text
   AI agent                         Your API
@@ -248,12 +248,19 @@ The collection wallet is derived with CREATE2 from `payment_wallet_seed`. Keep t
 | [config/README.md](config/README.md) | TOML fields |
 | [sdk/README.md](sdk/README.md) | Client libraries |
 | [examples/README.md](examples/README.md) | Demo backend and smoke checks |
+| [COPYRIGHT.md](COPYRIGHT.md) | CTronik Studio production mark, author, and license split |
+| [enterprise/README.md](enterprise/README.md) | Paid control plane: Control, Policy Studio, Ledger Desk, Workbench |
+| [enterprise/LICENSE](enterprise/LICENSE) | Commercial license for Synapse Enterprise |
 | [BUILD.md](BUILD.md) | Compiler and preset notes |
 
 ## License
 
-GNU General Public License v3.0 only. See [LICENSE.md](LICENSE.md).
+CTronik Studio software production. Author: Ivan Rovano. Reference: ctronikstudio@gmail.com.
+
+SynapseGateway, the SDK, examples, and documentation outside `enterprise/` are free software under the GNU General Public License v3.0 only. See [LICENSE.md](LICENSE.md) and [COPYRIGHT.md](COPYRIGHT.md).
+
+Synapse Enterprise in `enterprise/` is a separate paid product under the CTronik Studio commercial license. See [enterprise/LICENSE](enterprise/LICENSE). Buying or evaluating that suite does not change the GPL rights in the gateway.
 
 Production support and the enterprise distribution are listed with SynapseMFT and Synapse Firewall at <https://c-tronik.com/products/>.
 
-The sources and the project are released under GPL-3.0. This is a beta version. Other tools: [www.ctronik.com](https://www.ctronik.com).
+This is a beta version. Other tools: [www.ctronik.com](https://www.ctronik.com).

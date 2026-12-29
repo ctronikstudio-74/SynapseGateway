@@ -150,6 +150,9 @@ void printStartup(const gateway::core::Configuration& configuration, const std::
                                                                               : configuration.server.listen_address;
     const char* scheme = configuration.server.tls_cert.empty() ? "http" : "https";
     std::cout << gateway::kProductName << ' ' << gateway::kVersion << " listening\n"
+              << "  publisher  CTronik Studio software production\n"
+              << "  author     Ivan Rovano · ctronikstudio@gmail.com\n"
+              << "  license    GPL-3.0-only\n"
               << "  config     " << config_path.string() << '\n'
               << "  proxy      " << scheme << "://" << host << ':' << configuration.server.listen_port << '\n'
               << "  landing    " << scheme << "://" << host << ':' << configuration.server.listen_port << "/\n"

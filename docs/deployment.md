@@ -1,6 +1,6 @@
 # Deployment
 
-SynapseGateway 0.3.1 is C++20 and builds with CMake and vcpkg on Windows, Linux, and macOS. The process listens on the configured HTTP port and exposes Prometheus on the monitoring port. The sources are GPL-3.0-only.
+SynapseGateway 0.3.1 is C++20 and builds with CMake and vcpkg on Windows, Linux, and macOS. The process listens on the configured HTTP port and exposes Prometheus on the monitoring port. CTronik Studio software production. Ivan Rovano, ctronikstudio@gmail.com. The sources are GPL-3.0-only free software.
 
 ## Build
 

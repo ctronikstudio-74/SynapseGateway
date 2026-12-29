@@ -1,6 +1,6 @@
 # SynapseGateway SDK 0.3.1
 
-Client per chiamare un SynapseGateway già in esecuzione. Il core e questi SDK restano GPL-3.0-only. Non aprono una porta, non incassano e non sostituiscono il processo `SynapseGateway`.
+Client per chiamare un SynapseGateway già in esecuzione. Produzione software CTronik Studio, Ivan Rovano, ctronikstudio@gmail.com. Il core e questi SDK restano GPL-3.0-only e software libero. Non aprono una porta, non incassano e non sostituiscono il processo `SynapseGateway`.
 
 La firma è EIP-712, dominio `AgentGateway` versione `1`. Il contratto di verifica è il wallet CREATE2 stampato da `SynapseGateway check`. La prima chiamata firma un riferimento vuoto e scadenza 0. Dopo un HTTP 402 il retry firma `transaction_reference` e `expires_at_unix` del preventivo, con il chain id della rete indicata (`base` è 8453).
 

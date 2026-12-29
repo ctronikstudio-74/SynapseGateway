@@ -1,0 +1,78 @@
+Synapse Enterprise Commercial License
+
+CTronik Studio software production
+Copyright (c) 2026 Ivan Rovano / CTronik Studio. All rights reserved.
+
+Licensor: Ivan Rovano, CTronik Studio
+Reference: ctronikstudio@gmail.com
+Product: Synapse Enterprise
+Version covered: 1.0.0 and later releases of this directory unless a newer
+license is published with that release.
+
+1. Relationship to SynapseGateway
+
+SynapseGateway, including the sources, SDK, examples, and documentation
+outside the enterprise/ directory, is free software under the GNU General
+Public License version 3.0 only. That grant is unchanged by this license.
+
+Synapse Enterprise is a separate CTronik Studio program. It talks to a
+running SynapseGateway over HTTP. It is not part of the GPL-covered
+gateway, and this license does not restrict any GPL right in the gateway.
+
+If a file in this repository is marked GPL-3.0-only, that file stays under
+the GPL. If a file is marked as Synapse Enterprise, this commercial license
+applies.
+
+2. Evaluation
+
+CTronik Studio grants a 14-day evaluation of Synapse Enterprise on one seat.
+Evaluation is for internal assessment. It does not include redistribution,
+resale, or hosted operation for third parties.
+
+3. Commercial grant
+
+After CTronik Studio issues a commercial key, the named customer may install
+and run Synapse Enterprise for the purchased seats and term, solely to
+operate SynapseGateway deployments under the customer's control.
+
+The customer may make backup copies for that use. The customer may not
+redistribute, sublicense, sell, rent, or publish Synapse Enterprise, or
+offer it as a hosted service to others, without a written agreement from
+CTronik Studio.
+
+4. Restrictions
+
+The customer may not remove copyright, production, or license notices.
+The customer may not use CTronik Studio, Synapse, or Ivan Rovano names to
+endorse a modified or competing product without written permission.
+
+Keys, HMAC material, and activation files are licensed, not sold. Sharing a
+key beyond the purchased seats is not permitted.
+
+5. Open-source gateway
+
+Nothing in this license limits the customer's rights to the GPL-covered
+SynapseGateway. The customer may run an unpaid gateway without buying
+Synapse Enterprise. Buying Synapse Enterprise does not convert the gateway
+into proprietary software.
+
+6. Support and contact
+
+License orders, seat changes, and production support:
+Ivan Rovano
+CTronik Studio
+ctronikstudio@gmail.com
+
+7. No warranty
+
+Synapse Enterprise is provided as-is, without warranty of merchantability,
+fitness for a particular purpose, or non-infringement, to the extent
+permitted by law. CTronik Studio is not liable for lost payments, chain
+outages, or backend failures of a customer deployment.
+
+8. Termination
+
+This grant ends if the customer breaches these terms or the paid term
+expires without renewal. On termination the customer must stop using
+Synapse Enterprise. Copies of the GPL-covered gateway may continue under
+GPL-3.0-only.

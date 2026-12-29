@@ -499,8 +499,16 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         auto mutable_config = std::make_shared<Configuration>(*config);
         nlohmann::json body = nlohmann::json::parse(request.body.empty() ? "{}" : request.body, nullptr, false);
         if (request.method == "GET" && path == "/v1/admin/policy") {
-            return finish(json(200, nlohmann::json{{"denylist", mutable_config->wallet_policy.denylist}}.dump()), "", 0.0,
-                          0.0);
+            nlohmann::json allowlists = nlohmann::json::object();
+            for (const EndpointConfig& endpoint : mutable_config->endpoints) {
+                if (!endpoint.allowlist.empty()) {
+                    allowlists[endpoint.path_pattern] = endpoint.allowlist;
+                }
+            }
+            return finish(json(200, nlohmann::json{{"denylist", mutable_config->wallet_policy.denylist},
+                                                   {"allowlists", std::move(allowlists)}}
+                                         .dump()),
+                          "", 0.0, 0.0);
         }
         if (!body.is_object() || !body.contains("wallet")) {
             return finish(explained(400, "wallet is required", "POST JSON {\"wallet\":\"0x...\"}."), "", 0.0, 0.0);

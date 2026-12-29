@@ -2,7 +2,7 @@
 
 SynapseGateway is a C++20 reverse proxy for APIs called by autonomous agents. It checks an ERC-8004 identity and reputation, answers HTTP 402 until the agent pays with a configured stablecoin, then forwards the call to an existing backend. It is not a general-purpose API gateway. Kong, Envoy, and Tyk remain the right tools for routing, plugins, and a fleet of upstreams. This process is the payment and identity decision in front of one backend per route.
 
-The sources are GPL-3.0-only. The executable is `SynapseGateway`. The EIP-712 domain signed by agents is `AgentGateway` version `1`. That string is the signature domain. Renaming it would invalidate signatures already issued.
+CTronik Studio software production. Ivan Rovano, ctronikstudio@gmail.com. The sources are GPL-3.0-only free software. The executable is `SynapseGateway`. The EIP-712 domain signed by agents is `AgentGateway` version `1`. That string is the signature domain. Renaming it would invalidate signatures already issued.
 
 ## Run
 
