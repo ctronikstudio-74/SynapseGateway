@@ -104,7 +104,7 @@ Client::Client(std::string base_url,
     if (!transport_ || base_url_.empty() || verifying_contract_.empty() || chain_id_ == 0) {
         throw std::invalid_argument("SynapseGateway client requires a transport, base URL, collection address, and chain id");
     }
-    const auto derived = gateway::blockchain::addressFromPrivateKey(private_key_hex_);
+    const auto derived = ::gateway::blockchain::addressFromPrivateKey(private_key_hex_);
     if (!derived) {
         throw std::invalid_argument("private key does not derive an agent wallet");
     }
@@ -127,7 +127,7 @@ CallResult Client::exchange(const std::string& method,
                             const CallOptions& options) const {
     std::vector<std::pair<std::string, std::string>> outbound = headers;
     if (signed_call) {
-        gateway::blockchain::AgentRequest request;
+        ::gateway::blockchain::AgentRequest request;
         request.method = method;
         request.path = path;
         request.body = body;
@@ -136,7 +136,7 @@ CallResult Client::exchange(const std::string& method,
         request.expiry_unix = options.reference.empty() ? 0 : options.expiry_unix;
         request.chain_id = options.chain_id == 0 ? chain_id_ : options.chain_id;
         request.verifying_contract = verifying_contract_;
-        const auto signature = gateway::blockchain::signAgentRequest(private_key_hex_, request);
+        const auto signature = ::gateway::blockchain::signAgentRequest(private_key_hex_, request);
         if (!signature) {
             throw std::runtime_error("agent request signature failed");
         }
@@ -244,14 +244,14 @@ CallResult Client::decide(const std::string& original_method,
         headers.emplace_back("X-Original-Method", original_method);
         headers.emplace_back("X-Original-URI", original_path);
     }
-    gateway::blockchain::AgentRequest request;
+    ::gateway::blockchain::AgentRequest request;
     request.method = original_method;
     request.path = original_path;
     request.body = body;
     request.wallet = wallet_;
     request.chain_id = chain_id_;
     request.verifying_contract = verifying_contract_;
-    const auto signature = gateway::blockchain::signAgentRequest(private_key_hex_, request);
+    const auto signature = ::gateway::blockchain::signAgentRequest(private_key_hex_, request);
     if (!signature) {
         throw std::runtime_error("agent request signature failed");
     }

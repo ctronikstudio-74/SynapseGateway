@@ -207,11 +207,11 @@ TEST(GatewayRouterTest, RejectsMissingSignatureWalletAndEnforcesThePipeline) {
     const auto landing = router.handle(gateway::core::ForwardRequest{"GET", "/", {}, {}});
     EXPECT_EQ(landing.status, 200);
     EXPECT_NE(landing.body.find("Pay-per-call gateway"), std::string::npos);
-    bool saw_request_id = false;
+    bool landing_request_id = false;
     for (const auto& header : landing.headers) {
-        saw_request_id = saw_request_id || header.name == "X-Request-Id";
+        landing_request_id = landing_request_id || header.name == "X-Request-Id";
     }
-    EXPECT_TRUE(saw_request_id);
+    EXPECT_TRUE(landing_request_id);
 
     const auto preview = router.handle(gateway::core::ForwardRequest{"GET", "/v1/quote?path=/api/paid", {}, {}});
     EXPECT_EQ(preview.status, 200);
