@@ -19,4 +19,4 @@ SynapseGateway is open source and free software. Recipients may run, study, modi
 Contact for licenses, seats, and production support: Ivan Rovano, ctronikstudio@gmail.com.
 
 Please donate to support our developments, future software evolutions, test servers, repositories and databases, IDE and hardware costs.
-Ctronik is a stratup that will develop tools and instruments based on open source software, cross platform products and new cybersecurity implementations of low level libraries, protocols and encription algorithms. 
+Ctronik is a stratup that will develop tools and instruments based on auto producted open source software(like Synapse MFT or Synapse Gateway), cross platform products and innovative cybersecurity implementations, protocols and encription algorithms. 
