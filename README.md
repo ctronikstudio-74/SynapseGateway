@@ -24,7 +24,7 @@ Use it when agents should pay per call with a stablecoin, prove an ERC-8004 iden
 
 ## Dashboard
 
-Synapse Enterprise is the commercial control plane for a running gateway. Open `http://127.0.0.1:8787` after starting the demo backend, the gateway, and the suite. See [enterprise/README.md](enterprise/README.md).
+Synapse Enterprise is the commercial control paneL for a running gateway. Open `http://127.0.0.1:8787` after starting the demo backend, the gateway, and the suite. See [enterprise/README.md](enterprise/README.md).
 
 ![Synapse Enterprise Control dashboard](docs/screenshots/dashboard-control.png)
 
