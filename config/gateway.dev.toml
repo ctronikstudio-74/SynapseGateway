@@ -57,3 +57,22 @@ opentelemetry_enabled = false
 otlp_endpoint = ""
 log_level = "debug"
 json_logging = false
+resource_warnings = true
+
+[lab]
+enabled = true
+
+[admin]
+token = ""
+
+[webhooks]
+url = ""
+secret = ""
+
+[openapi]
+backend_document = ""
+default_price_usdc = 0.0
+default_trust_threshold = 0.0
+
+[subscriptions]
+enabled = true

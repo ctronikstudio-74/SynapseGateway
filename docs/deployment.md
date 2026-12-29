@@ -85,7 +85,36 @@ Compose mounts `config/gateway.example.toml`. That file forwards to `http://loca
 
 Prometheus metrics include request counts, payment amounts, verification latency, backend errors, cache hits, and network health. Point Grafana at Prometheus using `deploy/grafana/provisioning`. Logs on stdout are JSON objects with `event` of `request` or `security`.
 
-`GET /health` is the process probe. It returns 200 only when every enabled network answers the health flag, otherwise 503 with the per-network detail.
+`GET /health` is the chain-wide probe. It returns 200 only when every enabled network answers the health flag, otherwise 503 with the per-network detail. `GET /live` is 200 while the process accepts requests. `GET /ready` is 200 when the process is live and either lab mode is on or at least one enabled network is healthy. Docker `healthcheck` calls `/live`.
+
+## TLS
+
+Set both `server.tls_cert` and `server.tls_key` to PEM files to serve HTTPS on `listen_port`. Leave both empty for plain HTTP.
+
+nginx:
+
+```nginx
+server {
+    listen 443 ssl;
+    ssl_certificate     /etc/nginx/certs/gateway.crt;
+    ssl_certificate_key /etc/nginx/certs/gateway.key;
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+```
+
+Caddy:
+
+```caddy
+gateway.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+A port change in the TOML adds a listener on the new port. Restart the process to close the old port.
 
 ## Tests that ship with the source
 

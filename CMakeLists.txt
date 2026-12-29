@@ -231,6 +231,13 @@ add_library(gateway_core STATIC
     src/core/x402_adapter.cpp
     src/core/agent_card.cpp
     src/core/operator_api.cpp
+    src/core/admin_policy.cpp
+    src/core/webhook.cpp
+    src/core/openapi_catalog.cpp
+    src/core/online_check.cpp
+    src/core/payment_subscriber.cpp
+    src/blockchain/lab_chain.cpp
+    src/platform/resource_monitor.cpp
     src/cli.cpp
     src/http/HttpServer.cpp
     src/http/health_probe.cpp
@@ -356,6 +363,7 @@ if(BUILD_TESTING)
     gateway_add_test(gateway_router_test tests/core/gateway_router_test.cpp)
     gateway_add_test(cli_test tests/core/cli_test.cpp)
     gateway_add_test(operator_api_test tests/core/operator_api_test.cpp)
+    gateway_add_test(lab_and_ops_test tests/core/lab_and_ops_test.cpp)
     gateway_add_test(backend_pool_test tests/core/backend_pool_test.cpp)
     gateway_add_test(gateway_flow_test tests/integration/gateway_flow_test.cpp)
     gateway_add_test(performance_test tests/perf/performance_test.cpp)

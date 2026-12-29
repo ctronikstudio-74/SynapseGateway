@@ -843,6 +843,35 @@ std::vector<PendingVerification> PaymentProcessor::pendingVerifications() const 
     return pending_;
 }
 
+PersistedGatewayState PaymentProcessor::ledger() const {
+    std::lock_guard lock(mutex_);
+    PersistedGatewayState state;
+    state.refunds = refunds_;
+    state.pending = pending_;
+    state.seen_transactions.assign(seen_transactions_.begin(), seen_transactions_.end());
+    for (const auto& item : verified_until_) {
+        VerifiedPaymentRecord record;
+        record.tx_hash = item.first;
+        record.expires_at_unix = item.second.expires_at_unix;
+        record.endpoint_path = item.second.endpoint_path;
+        record.wallet_address = item.second.wallet_address;
+        record.network = item.second.network;
+        record.reference = item.second.reference;
+        record.price_usdc = item.second.price_usdc;
+        state.verified_until.push_back(std::move(record));
+    }
+    for (const auto& item : quotes_) {
+        state.quotes.push_back(item.second.quote);
+    }
+    for (const auto& item : credits_) {
+        state.credits.push_back(PrepaidBalance{item.first, item.second});
+    }
+    for (const auto& item : authorization_txs_) {
+        state.authorizations.push_back(SubmittedAuthorization{item.first, item.second});
+    }
+    return state;
+}
+
 std::shared_ptr<Configuration> PaymentProcessor::configuration() const {
     std::lock_guard lock(mutex_);
     return config_;

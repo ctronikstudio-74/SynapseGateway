@@ -8,7 +8,16 @@ echo "== GET ${BASE}/"
 curl -fsS "${BASE}/" | head -n 20
 echo
 echo "== GET ${BASE}/health"
-curl -fsS -i "${BASE}/health" | head -n 20
+curl -sS -i "${BASE}/health" | head -n 20
+echo
+echo "== GET ${BASE}/live"
+curl -fsS "${BASE}/live"
+echo
+echo "== GET ${BASE}/ready"
+curl -sS "${BASE}/ready"
+echo
+echo "== GET ${BASE}/v1/ledger"
+curl -fsS "${BASE}/v1/ledger"
 echo
 echo "== GET ${BASE}/v1/status"
 curl -fsS "${BASE}/v1/status"

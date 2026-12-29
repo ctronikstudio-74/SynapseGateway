@@ -24,6 +24,7 @@ struct ForwardResult {
     int status = 502;
     std::string body;
     std::vector<HttpHeader> headers;
+    bool keep_alive = false;
 };
 
 class BackendClient {

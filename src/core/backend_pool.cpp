@@ -161,12 +161,21 @@ private:
             if (!connectTcp(*connection.stream, url, connect_timeout)) {
                 return failed(Phase::Connect);
             }
+        } else if (!connection.stream->socket().is_open()) {
+            connection.stream.reset();
+            connection.ioc = std::make_shared<net::io_context>();
+            connection.stream = std::make_unique<beast::tcp_stream>(*connection.ioc);
+            reused = false;
+            if (!connectTcp(*connection.stream, url, connect_timeout)) {
+                return failed(Phase::Connect);
+            }
         } else {
             reused_.fetch_add(1);
         }
 
         ForwardResult result = exchange(*connection.stream, url, request, read_timeout, reused);
         if (result.kind != ForwardResult::Kind::Ok && reused) {
+            connection.stream.reset();
             IdleConnection fresh;
             fresh.ioc = std::make_shared<net::io_context>();
             fresh.stream = std::make_unique<beast::tcp_stream>(*fresh.ioc);
@@ -176,8 +185,12 @@ private:
             result = exchange(*fresh.stream, url, request, read_timeout, false);
             connection = std::move(fresh);
         }
-        if (result.kind == ForwardResult::Kind::Ok && keepAlive(result)) {
+        if (result.kind == ForwardResult::Kind::Ok && result.keep_alive && keepAlive(result)) {
             storeIdle(authorityKey(url), std::move(connection));
+        } else if (connection.stream) {
+            beast::error_code close_error;
+            connection.stream->socket().shutdown(tcp::socket::shutdown_both, close_error);
+            connection.stream->socket().close(close_error);
         }
         return result;
     }
@@ -247,6 +260,7 @@ private:
         result.kind = ForwardResult::Kind::Ok;
         result.status = inbound.result_int();
         result.body = inbound.body();
+        result.keep_alive = inbound.keep_alive();
         for (const auto& field : inbound.base()) {
             result.headers.push_back(HttpHeader{std::string(field.name_string()), std::string(field.value())});
         }

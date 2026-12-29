@@ -1,0 +1,32 @@
+{
+  "title": "SynapseGateway",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Requests",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(rate(gateway_requests_total[1m]))", "legendFormat": "req/s" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Backend errors",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "sum(rate(gateway_errors_total[1m]))", "legendFormat": "errors/s" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Payment verification",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "expr": "sum(rate(gateway_payments_total[1m]))", "legendFormat": "payments/s" }]
+    },
+    {
+      "type": "stat",
+      "title": "Network health",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [{ "expr": "min(gateway_network_healthy)", "legendFormat": "healthy" }]
+    }
+  ]
+}

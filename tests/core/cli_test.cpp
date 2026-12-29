@@ -64,5 +64,12 @@ TEST(CliTest, HelpTextNamesThePublicCommands) {
     const std::string help = gateway::cliHelpText();
     EXPECT_NE(help.find("check"), std::string::npos);
     EXPECT_NE(help.find("routes"), std::string::npos);
+    EXPECT_NE(help.find("ledger"), std::string::npos);
     EXPECT_NE(help.find("examples/demo_backend.py"), std::string::npos);
+
+    const auto online = parse({"check", "--online", "config/gateway.dev.toml"});
+    EXPECT_EQ(online.command, gateway::CliCommand::Check);
+    EXPECT_TRUE(online.online);
+    EXPECT_EQ(parse({"ledger"}).command, gateway::CliCommand::Ledger);
+    EXPECT_EQ(parse({"import-openapi"}).command, gateway::CliCommand::ImportOpenApi);
 }

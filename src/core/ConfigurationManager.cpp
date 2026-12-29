@@ -194,6 +194,19 @@ EndpointConfig readEndpoint(const toml::table& table, bool require_path) {
     endpoint.trust_threshold = readDouble(table, "trust_threshold");
     endpoint.required_proofs = readProofs(table);
     endpoint.backend_url = readString(table, "backend_url");
+    if (const toml::node* backups = table.get("backend_urls")) {
+        const toml::array* urls = backups->as_array();
+        if (urls == nullptr) {
+            throw ParseError(at(*backups, "key 'backend_urls' must be an array of URLs"));
+        }
+        for (const toml::node& item : *urls) {
+            const auto url = item.value<std::string>();
+            if (!url || !isValidHttpUrl(*url)) {
+                throw ParseError(at(item, "backend_urls entries must be http or https URLs"));
+            }
+            endpoint.backend_urls.push_back(*url);
+        }
+    }
     endpoint.backend_timeout = readSeconds(table, "backend_timeout");
     endpoint.rate_limit_per_minute = readUint32(table, "rate_limit_per_minute");
     endpoint.new_agents_allowed = readBool(table, "new_agents_allowed");
@@ -241,6 +254,18 @@ ServerConfig readServer(const toml::table& root) {
     server.listen_port = readPort(table, "listen_port");
     server.monitoring_port = readPort(table, "monitoring_port");
     server.thread_pool_size = readUint32(table, "thread_pool_size");
+    if (table.get("tls_cert") != nullptr) {
+        server.tls_cert = readString(table, "tls_cert");
+    }
+    if (table.get("tls_key") != nullptr) {
+        server.tls_key = readString(table, "tls_key");
+    }
+    if (table.get("max_header_bytes") != nullptr) {
+        server.max_header_bytes = readUint32(table, "max_header_bytes");
+    }
+    if (table.get("max_body_bytes") != nullptr) {
+        server.max_body_bytes = readUint32(table, "max_body_bytes");
+    }
     return server;
 }
 
@@ -428,7 +453,67 @@ MonitoringConfig readMonitoring(const toml::table& root) {
         throw ParseError(at(requireKey(table, "log_level"),
                             "key 'log_level' must be trace, debug, info, warn, or error"));
     }
+    if (table.get("resource_warnings") != nullptr) {
+        monitoring.resource_warnings = readBool(table, "resource_warnings");
+    }
     return monitoring;
+}
+
+void readOptionalTables(const toml::table& root, Configuration& config) {
+    if (const toml::node* lab = root.get("lab")) {
+        const toml::table* table = lab->as_table();
+        if (table == nullptr) {
+            throw ParseError(at(*lab, "lab must be a table"));
+        }
+        if (table->get("enabled") != nullptr) {
+            config.lab.enabled = readBool(*table, "enabled");
+        }
+    }
+    if (const toml::node* admin = root.get("admin")) {
+        const toml::table* table = admin->as_table();
+        if (table == nullptr) {
+            throw ParseError(at(*admin, "admin must be a table"));
+        }
+        if (table->get("token") != nullptr) {
+            config.admin.token = readString(*table, "token");
+        }
+    }
+    if (const toml::node* hooks = root.get("webhooks")) {
+        const toml::table* table = hooks->as_table();
+        if (table == nullptr) {
+            throw ParseError(at(*hooks, "webhooks must be a table"));
+        }
+        if (table->get("url") != nullptr) {
+            config.webhooks.url = readString(*table, "url");
+        }
+        if (table->get("secret") != nullptr) {
+            config.webhooks.secret = readString(*table, "secret");
+        }
+    }
+    if (const toml::node* openapi = root.get("openapi")) {
+        const toml::table* table = openapi->as_table();
+        if (table == nullptr) {
+            throw ParseError(at(*openapi, "openapi must be a table"));
+        }
+        if (table->get("backend_document") != nullptr) {
+            config.openapi.backend_document = readString(*table, "backend_document");
+        }
+        if (table->get("default_price_usdc") != nullptr) {
+            config.openapi.default_price_usdc = readDouble(*table, "default_price_usdc");
+        }
+        if (table->get("default_trust_threshold") != nullptr) {
+            config.openapi.default_trust_threshold = readDouble(*table, "default_trust_threshold");
+        }
+    }
+    if (const toml::node* subscriptions = root.get("subscriptions")) {
+        const toml::table* table = subscriptions->as_table();
+        if (table == nullptr) {
+            throw ParseError(at(*subscriptions, "subscriptions must be a table"));
+        }
+        if (table->get("enabled") != nullptr) {
+            config.subscriptions.enabled = readBool(*table, "enabled");
+        }
+    }
 }
 
 std::string formatTomlError(const toml::parse_error& error) {
@@ -466,6 +551,7 @@ Configuration buildConfiguration(const toml::table& root) {
             config.wallet_policy.minimum_nft_age_seconds = readUint64(*table, "minimum_nft_age_seconds");
         }
     }
+    readOptionalTables(root, config);
     return config;
 }
 
@@ -640,6 +726,11 @@ std::vector<std::string> ConfigurationManager::validate(const Configuration& con
         if (!isValidHttpUrl(endpoint.backend_url)) {
             add(prefix + "backend_url must be an http or https URL");
         }
+        for (const std::string& url : endpoint.backend_urls) {
+            if (!isValidHttpUrl(url)) {
+                add(prefix + "backend_urls entries must be http or https URLs");
+            }
+        }
         if (endpoint.backend_timeout.count() <= 0) {
             add(prefix + "backend_timeout must be >= 1");
         }
@@ -669,6 +760,24 @@ std::vector<std::string> ConfigurationManager::validate(const Configuration& con
     if (!config.monitoring.otlp_endpoint.empty() && !isValidHttpUrl(config.monitoring.otlp_endpoint)) {
         add("monitoring.otlp_endpoint must be an http or https URL");
     }
+    if (config.server.tls_cert.empty() != config.server.tls_key.empty()) {
+        add("server.tls_cert and server.tls_key must both be set or both be empty");
+    }
+    if (config.server.max_header_bytes < 1024) {
+        add("server.max_header_bytes must be >= 1024");
+    }
+    if (config.server.max_body_bytes < 1024) {
+        add("server.max_body_bytes must be >= 1024");
+    }
+    if (!config.webhooks.url.empty() && !isValidHttpUrl(config.webhooks.url)) {
+        add("webhooks.url must be an http or https URL");
+    }
+    if (config.openapi.default_price_usdc < 0.0) {
+        add("openapi.default_price_usdc must be >= 0");
+    }
+    if (config.openapi.default_trust_threshold < 0.0 || config.openapi.default_trust_threshold > 1.0) {
+        add("openapi.default_trust_threshold must be in [0, 1]");
+    }
     return errors;
 }
 
@@ -695,6 +804,11 @@ std::string ConfigurationManager::serialize(const Configuration& config) {
         table.insert("trust_threshold", endpoint.trust_threshold);
         table.insert("required_proofs", proofs_of(endpoint.required_proofs));
         table.insert("backend_url", endpoint.backend_url);
+        toml::array backend_urls;
+        for (const std::string& url : endpoint.backend_urls) {
+            backend_urls.push_back(url);
+        }
+        table.insert("backend_urls", std::move(backend_urls));
         table.insert("backend_timeout", static_cast<std::int64_t>(endpoint.backend_timeout.count()));
         table.insert("rate_limit_per_minute", static_cast<std::int64_t>(endpoint.rate_limit_per_minute));
         table.insert("new_agents_allowed", endpoint.new_agents_allowed);
@@ -706,6 +820,10 @@ std::string ConfigurationManager::serialize(const Configuration& config) {
     server.insert("listen_port", static_cast<std::int64_t>(config.server.listen_port));
     server.insert("monitoring_port", static_cast<std::int64_t>(config.server.monitoring_port));
     server.insert("thread_pool_size", static_cast<std::int64_t>(config.server.thread_pool_size));
+    server.insert("tls_cert", config.server.tls_cert);
+    server.insert("tls_key", config.server.tls_key);
+    server.insert("max_header_bytes", static_cast<std::int64_t>(config.server.max_header_bytes));
+    server.insert("max_body_bytes", static_cast<std::int64_t>(config.server.max_body_bytes));
 
     toml::array networks;
     for (const BlockchainNetworkConfig& network : config.networks) {
@@ -769,6 +887,21 @@ std::string ConfigurationManager::serialize(const Configuration& config) {
     monitoring.insert("opentelemetry_enabled", config.monitoring.opentelemetry_enabled);
     monitoring.insert("otlp_endpoint", config.monitoring.otlp_endpoint);
     monitoring.insert("log_level", config.monitoring.log_level);
+    monitoring.insert("resource_warnings", config.monitoring.resource_warnings);
+
+    toml::table lab;
+    lab.insert("enabled", config.lab.enabled);
+    toml::table admin;
+    admin.insert("token", config.admin.token);
+    toml::table webhooks;
+    webhooks.insert("url", config.webhooks.url);
+    webhooks.insert("secret", config.webhooks.secret);
+    toml::table openapi;
+    openapi.insert("backend_document", config.openapi.backend_document);
+    openapi.insert("default_price_usdc", config.openapi.default_price_usdc);
+    openapi.insert("default_trust_threshold", config.openapi.default_trust_threshold);
+    toml::table subscriptions;
+    subscriptions.insert("enabled", config.subscriptions.enabled);
 
     toml::table root;
     root.insert("server", std::move(server));
@@ -779,6 +912,11 @@ std::string ConfigurationManager::serialize(const Configuration& config) {
     root.insert("wallet_policy", std::move(wallet_policy));
     root.insert("security", std::move(security));
     root.insert("monitoring", std::move(monitoring));
+    root.insert("lab", std::move(lab));
+    root.insert("admin", std::move(admin));
+    root.insert("webhooks", std::move(webhooks));
+    root.insert("openapi", std::move(openapi));
+    root.insert("subscriptions", std::move(subscriptions));
 
     std::ostringstream output;
     output << root;

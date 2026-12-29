@@ -167,6 +167,8 @@ struct HttpServer::Impl {
     std::string listen_address;
     std::uint16_t port = 0;
     std::uint32_t threads = 2;
+    std::string tls_cert;
+    std::string tls_key;
     WorkPool workers;
     std::atomic<bool> signal_stop{false};
     std::atomic<bool> stopping{false};
@@ -176,6 +178,15 @@ struct HttpServer::Impl {
         , listen_address(std::move(address))
         , port(port_in)
         , threads(resolveThreads(threads_in))
+        , workers(threads) {}
+
+    Impl(gateway::core::GatewayRouter& router_in, gateway::core::ServerConfig server)
+        : router(router_in)
+        , listen_address(std::move(server.listen_address))
+        , port(server.listen_port)
+        , threads(resolveThreads(server.thread_pool_size))
+        , tls_cert(std::move(server.tls_cert))
+        , tls_key(std::move(server.tls_key))
         , workers(threads) {}
 
     drogon::Task<drogon::HttpResponsePtr> handleRequest(drogon::HttpRequestPtr request) {
@@ -205,6 +216,9 @@ HttpServer::HttpServer(gateway::core::GatewayRouter& router,
                        std::uint32_t threads)
     : impl_(std::unique_ptr<Impl>(new Impl(router, std::move(listen_address), port, threads))) {}
 
+HttpServer::HttpServer(gateway::core::GatewayRouter& router, gateway::core::ServerConfig server)
+    : impl_(std::unique_ptr<Impl>(new Impl(router, std::move(server)))) {}
+
 HttpServer::~HttpServer() {
     if (active_server.load() == this) {
         active_server.store(nullptr);
@@ -233,7 +247,8 @@ void HttpServer::run() {
 
     auto& app = drogon::app();
     app.setThreadNum(impl_->threads);
-    app.addListener(impl_->listen_address, impl_->port);
+    const bool tls = !impl_->tls_cert.empty() && !impl_->tls_key.empty();
+    app.addListener(impl_->listen_address, impl_->port, tls, impl_->tls_cert, impl_->tls_key);
     app.registerBeginningAdvice([this] {
         drogon::app().getLoop()->runEvery(0.2, [this] {
             if (impl_->signal_stop.exchange(false)) {
@@ -250,6 +265,20 @@ void HttpServer::run() {
     if (active_server.load() == this) {
         active_server.store(nullptr);
     }
+}
+
+void HttpServer::reloadListen(const gateway::core::ServerConfig& server) {
+    if (server.listen_port == impl_->port && server.listen_address == impl_->listen_address) {
+        impl_->tls_cert = server.tls_cert;
+        impl_->tls_key = server.tls_key;
+        return;
+    }
+    const bool tls = !server.tls_cert.empty() && !server.tls_key.empty();
+    drogon::app().addListener(server.listen_address, server.listen_port, tls, server.tls_cert, server.tls_key);
+    impl_->listen_address = server.listen_address;
+    impl_->port = server.listen_port;
+    impl_->tls_cert = server.tls_cert;
+    impl_->tls_key = server.tls_key;
 }
 
 }  // namespace gateway::http

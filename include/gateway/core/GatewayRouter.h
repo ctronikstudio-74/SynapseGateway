@@ -4,7 +4,10 @@
 #include "gateway/core/IdentityVerifier.h"
 #include "gateway/core/PaymentProcessor.h"
 #include "gateway/core/ReputationChecker.h"
+#include "gateway/core/admin_policy.h"
 #include "gateway/core/backend_client.h"
+#include "gateway/core/openapi_catalog.h"
+#include "gateway/core/webhook.h"
 #include "gateway/monitoring/MetricsCollector.h"
 #include "gateway/core/filter_chain.h"
 #include "gateway/monitoring/otlp_span.h"
@@ -13,6 +16,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -42,6 +46,8 @@ public:
     void applyConfiguration(std::shared_ptr<Configuration> config);
     void addFilter(std::shared_ptr<GatewayFilter> filter);
     void setSpanExporter(std::shared_ptr<gateway::monitoring::SpanExporter> exporter);
+    void setWebhook(std::shared_ptr<WebhookDispatcher> webhook);
+    void setAdminStore(std::filesystem::path path);
     void shutdown(std::chrono::seconds drain_timeout);
     void setTimeSource(std::function<std::chrono::steady_clock::time_point()> clock);
 
@@ -62,6 +68,9 @@ private:
     std::shared_ptr<gateway::monitoring::MetricsCollector> metrics_;
     FilterChain filters_;
     std::shared_ptr<gateway::monitoring::SpanExporter> span_exporter_;
+    std::shared_ptr<WebhookDispatcher> webhook_;
+    std::filesystem::path admin_store_;
+    OpenApiCatalog openapi_catalog_;
     gateway::utils::RateLimiter rate_limiter_;
     mutable std::mutex config_mutex_;
     std::function<std::chrono::steady_clock::time_point()> clock_;

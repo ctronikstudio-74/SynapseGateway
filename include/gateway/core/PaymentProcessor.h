@@ -82,6 +82,7 @@ public:
     void updateConfiguration(std::shared_ptr<Configuration> config);
     void persistState() const;
     [[nodiscard]] std::vector<PendingVerification> pendingVerifications() const;
+    [[nodiscard]] PersistedGatewayState ledger() const;
     [[nodiscard]] std::optional<IssuedQuote> findQuote(const std::string& reference) const;
     [[nodiscard]] PaymentResponse settleAuthorization(
         const PaymentRequest& request,

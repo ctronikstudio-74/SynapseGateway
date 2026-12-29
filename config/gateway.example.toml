@@ -13,6 +13,12 @@ monitoring_port = 9090
 # Thread pool size for request handling (0 = auto-detect CPU cores)
 thread_pool_size = 0
 
+# Leave both empty for plain HTTP. Set both to serve HTTPS on listen_port.
+tls_cert = ""
+tls_key = ""
+max_header_bytes = 16384
+max_body_bytes = 1048576
+
 [blockchain]
 # Seed phrase for deterministic wallet generation (KEEP SECURE!)
 # In production, use environment variable: AGENTGW_WALLET_SEED
@@ -141,6 +147,8 @@ price_usdc = 0.005
 trust_threshold = 0.75
 required_proofs = []
 backend_url = "http://localhost:3000"
+# Optional failover URLs, tried after backend_url when the first connection fails.
+backend_urls = []
 backend_timeout = 5
 rate_limit_per_minute = 50
 new_agents_allowed = true
@@ -172,3 +180,28 @@ log_level = "info"
 
 # Structured JSON logging to stdout
 json_logging = true
+
+# Log when host CPU or memory crosses 80 percent
+resource_warnings = true
+
+[lab]
+# Local identity, reputation, and well-formed payment hashes. Keep false in production.
+enabled = false
+
+[admin]
+# Empty disables /v1/admin. Send Authorization: Bearer <token>
+token = ""
+
+[webhooks]
+url = ""
+secret = ""
+
+[openapi]
+# File path or URL of the backend OpenAPI document. Used for MCP tools and endpoint import.
+backend_document = ""
+default_price_usdc = 0.0
+default_trust_threshold = 0.0
+
+[subscriptions]
+# Prefer eth_subscribe newHeads, then poll receipts when the socket is unavailable.
+enabled = true

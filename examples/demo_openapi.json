@@ -1,0 +1,12 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Demo backend", "version": "0.3.1" },
+  "paths": {
+    "/api/hello": {
+      "get": {
+        "operationId": "get_hello",
+        "summary": "Echo the demo backend"
+      }
+    }
+  }
+}

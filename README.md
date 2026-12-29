@@ -38,13 +38,16 @@ Public routes that skip the signature:
 | --- | --- |
 | `GET /` | Operator landing page. Send `Accept: application/json` for JSON |
 | `GET /health` | Process and chain health |
+| `GET /live` | Process is accepting requests. Docker healthcheck uses this path |
+| `GET /ready` | Ready for paid traffic. Lab mode is ready without a live registry |
 | `GET /v1/status` | Runtime status, routes, networks, collection wallet |
 | `GET /v1/quote?path=/api/hello` | Price and trust threshold for a path, no signature |
+| `GET /v1/ledger` | Pending, verified, and refundable payments |
 | `GET /openapi.json` | OpenAPI document of this process |
 | `GET /.well-known/agent-card.json` | Service card: routes, prices, wallet, networks |
 | `GET /mcp` | Route catalog for agent builders |
 
-A protected call still needs a valid signature and an identity NFT on the configured registry. The development file sets prices to zero so a first local run can skip payment. Registries in the sample files are placeholders: point them at real ERC-8004 contracts before expecting identity checks to succeed.
+A protected call still needs a valid signature. The development file sets `lab.enabled = true`, so identity, reputation, and well-formed payment hashes settle locally. Turn lab mode off and point the registries at real ERC-8004 contracts before production.
 
 Error responses keep the `error` field and add a `hint` that says what to send next. Every response carries `X-Request-Id`.
 
@@ -68,11 +71,13 @@ Then:
 curl -s http://127.0.0.1:8080/
 curl -s http://127.0.0.1:8080/v1/status
 bash examples/smoke.sh
+pip install eth-account
+python3 examples/demo_agent.py
 ```
 
-`SynapseGateway --help` prints every command. With no argument the process reads `config/gateway.dev.toml`.
+`SynapseGateway --help` prints every command. With no argument the process reads `config/gateway.dev.toml`. `check --online` pings RPC and backends. `ledger` prints `data/payment-state.json`. `import-openapi` prints `[[endpoints]]` from `openapi.backend_document`.
 
-The development file listens on `127.0.0.1:8080`. Start the demo backend, or change `backend_url`, before calling a protected path. Identity checks still need a real registry if you raise `trust_threshold` or point the registries at live contracts.
+The development file listens on `127.0.0.1:8080` with lab mode on. Start the demo backend, or change `backend_url`, before calling a protected path.
 
 ## Quick start with Docker
 

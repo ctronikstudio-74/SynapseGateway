@@ -46,16 +46,20 @@ std::string cliHelpText() {
         << "C++ reverse proxy that checks agent identity and collects x402 payments.\n\n"
         << "Usage:\n"
         << "  SynapseGateway [run] [config.toml]\n"
-        << "  SynapseGateway check [config.toml]\n"
+        << "  SynapseGateway check [--online] [config.toml]\n"
         << "  SynapseGateway routes [config.toml]\n"
+        << "  SynapseGateway ledger [config.toml]\n"
+        << "  SynapseGateway import-openapi [config.toml]\n"
         << "  SynapseGateway healthcheck [port]\n"
         << "  SynapseGateway --help\n"
         << "  SynapseGateway --version\n\n"
         << "Commands:\n"
         << "  run           Start the HTTP proxy. Default when a config path is given.\n"
-        << "  check         Validate the file, print the collection wallet, stay offline.\n"
+        << "  check         Validate the file, print the collection wallet. --online pings RPC and backends.\n"
         << "  routes        Print the configured paths, prices, and backends.\n"
-        << "  healthcheck   Probe GET /health on 127.0.0.1. Used by Docker.\n"
+        << "  ledger        Print pending, verified, and refundable payments from data/payment-state.json.\n"
+        << "  import-openapi  Print [[endpoints]] generated from openapi.backend_document.\n"
+        << "  healthcheck   Probe GET /live on 127.0.0.1. Used by Docker.\n"
         << "  help          Show this text.\n"
         << "  version       Print the product version.\n\n"
         << "Options:\n"
@@ -99,16 +103,20 @@ CliOptions parseCli(int argc, char** argv) {
         return options;
     }
 
-    if (first == "run" || first == "check" || first == "routes") {
+    if (first == "run" || first == "check" || first == "routes" || first == "ledger" || first == "import-openapi") {
         if (first == "check") {
             options.command = CliCommand::Check;
         } else if (first == "routes") {
             options.command = CliCommand::Routes;
+        } else if (first == "ledger") {
+            options.command = CliCommand::Ledger;
+        } else if (first == "import-openapi") {
+            options.command = CliCommand::ImportOpenApi;
         } else {
             options.command = CliCommand::Run;
         }
         index = 2;
-    } else if (isFlag(first) && first != "--config") {
+    } else if (isFlag(first) && first != "--config" && first != "--online") {
         return fail("unknown option '" + std::string(first) + "'. Run SynapseGateway --help.");
     }
 
@@ -127,6 +135,10 @@ CliOptions parseCli(int argc, char** argv) {
                 return fail("--config needs a file path");
             }
             options.config_path = argv[++index];
+            continue;
+        }
+        if (arg == "--online") {
+            options.online = true;
             continue;
         }
         if (isFlag(arg)) {

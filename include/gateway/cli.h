@@ -7,12 +7,13 @@
 
 namespace gateway {
 
-enum class CliCommand { Run, Check, Routes, Healthcheck, Help, Version, Error };
+enum class CliCommand { Run, Check, Routes, Healthcheck, Ledger, ImportOpenApi, Help, Version, Error };
 
 struct CliOptions {
     CliCommand command = CliCommand::Run;
     std::filesystem::path config_path{"config/gateway.dev.toml"};
     std::uint16_t health_port = 8080;
+    bool online = false;
     std::string error;
 };
 

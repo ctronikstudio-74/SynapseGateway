@@ -6,7 +6,7 @@ Version 0.3.1. SynapseGateway sits between an AI agent and an existing HTTP API.
 
 | Header | Required | Meaning |
 | --- | --- | --- |
-| `X-Agent-Signature` | yes, except `GET /health`, `GET /.well-known/agent-card.json`, and `GET` or `POST /mcp` | 65-byte EIP-712 signature (`r`, `s`, `v`) over method, path, body hash, wallet, quote reference, and quote expiry. Contract wallets may send an ERC-1271 signature. A missing or non-matching signature returns HTTP 401. `/v1/auth` requires the signature on the original request. |
+| `X-Agent-Signature` | yes, except public discovery paths such as `/`, `/health`, `/live`, `/ready`, `/v1/ledger`, `GET /.well-known/agent-card.json`, and `GET` or `POST /mcp` | 65-byte EIP-712 signature (`r`, `s`, `v`) over method, path, body hash, wallet, quote reference, and quote expiry. Contract wallets may send an ERC-1271 signature. A missing or non-matching signature returns HTTP 401. `/v1/auth` requires the signature on the original request. |
 | `X-Agent-Wallet` | yes for paid and identity checks | Checksum-free `0x` address with 40 hex digits. `X-Wallet-Address`, `X-Payment-Wallet`, and `x-agent-id` are also accepted when they contain an address. A decimal `x-agent-id` is the ERC-8004 token id. |
 | `X-Payment-Tx` | required when `price_usdc > 0` and the call is not prepaid | Transaction hash of a USDC, or other configured stablecoin, transfer to the gateway wallet. `x-402-payment` and `PAYMENT-SIGNATURE` are aliases: a `0x` hash, a JSON object, or a base64 x402 payload. |
 | `X-Agent-Proof` | when the endpoint requires zkML, TEE, or staking | Proof bytes forwarded to the validation registry. |

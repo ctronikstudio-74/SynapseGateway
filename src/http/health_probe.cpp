@@ -10,7 +10,7 @@
 
 namespace gateway::http {
 
-int probeLocalHealth(std::uint16_t port) {
+int probeLocalPath(std::uint16_t port, const char* path) {
     try {
         namespace beast = boost::beast;
         namespace http = beast::http;
@@ -23,7 +23,7 @@ int probeLocalHealth(std::uint16_t port) {
         stream.expires_after(std::chrono::seconds(2));
         stream.connect(resolver.resolve("127.0.0.1", std::to_string(port)));
 
-        http::request<http::empty_body> request{http::verb::get, "/health", 11};
+        http::request<http::empty_body> request{http::verb::get, path, 11};
         request.set(http::field::host, "127.0.0.1");
         request.set(http::field::user_agent, "SynapseGateway-healthcheck");
         http::write(stream, request);
@@ -37,6 +37,10 @@ int probeLocalHealth(std::uint16_t port) {
     } catch (const std::exception&) {
         return 1;
     }
+}
+
+int probeLocalHealth(std::uint16_t port) {
+    return probeLocalPath(port, "/live");
 }
 
 }  // namespace gateway::http

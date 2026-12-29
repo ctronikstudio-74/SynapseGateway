@@ -26,6 +26,8 @@ IDENTITY_HEADERS = (
 
 
 class DemoHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def _send(self) -> None:
         length = int(self.headers.get("Content-Length", "0") or "0")
         body = self.rfile.read(length).decode("utf-8", errors="replace") if length else ""

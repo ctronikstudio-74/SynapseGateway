@@ -112,4 +112,24 @@ std::string ProofTypeToString(ProofType proof_type) {
     return it->second;
 }
 
+std::vector<std::string> endpointBackends(const EndpointConfig& endpoint) {
+    std::vector<std::string> urls;
+    if (!endpoint.backend_url.empty()) {
+        urls.push_back(endpoint.backend_url);
+    }
+    for (const std::string& url : endpoint.backend_urls) {
+        if (url.empty()) {
+            continue;
+        }
+        bool seen = false;
+        for (const std::string& existing : urls) {
+            seen = seen || existing == url;
+        }
+        if (!seen) {
+            urls.push_back(url);
+        }
+    }
+    return urls;
+}
+
 } // namespace gateway::core

@@ -2,11 +2,14 @@
 
 #include "gateway/blockchain/BlockchainConnector.h"
 #include "gateway/blockchain/hex.h"
+#include "gateway/blockchain/lab_chain.h"
 #include "gateway/blockchain/models.h"
 #include "gateway/blockchain/request_signature.h"
 #include "gateway/core/agent_card.h"
 #include "gateway/core/header_policy.h"
 #include "gateway/core/operator_api.h"
+#include "gateway/core/payment_state.h"
+#include "gateway/core/payment_subscriber.h"
 #include "gateway/core/wallet_policy.h"
 #include "gateway/core/x402_adapter.h"
 #include "gateway/monitoring/MetricsCollector.h"
@@ -158,8 +161,52 @@ nlohmann::json toolCatalog(const Configuration& config, const std::string& walle
     return tools;
 }
 
-GatewayResponse mcpResponse(const Configuration& config, const std::string& wallet, const ForwardRequest& request) {
-    const nlohmann::json tools = toolCatalog(config, wallet);
+nlohmann::json ledgerDocument(const PersistedGatewayState& state) {
+    nlohmann::json pending = nlohmann::json::array();
+    for (const PendingVerification& item : state.pending) {
+        pending.push_back({{"tx_hash", item.tx_hash},
+                           {"wallet", item.wallet_address},
+                           {"path", item.endpoint_path},
+                           {"price_usdc", item.price_usdc},
+                           {"status", item.status}});
+    }
+    nlohmann::json verified = nlohmann::json::array();
+    for (const VerifiedPaymentRecord& item : state.verified_until) {
+        verified.push_back({{"tx_hash", item.tx_hash},
+                            {"wallet", item.wallet_address},
+                            {"path", item.endpoint_path},
+                            {"price_usdc", item.price_usdc},
+                            {"network", item.network}});
+    }
+    nlohmann::json refunds = nlohmann::json::array();
+    for (const auto& item : state.refunds) {
+        refunds.push_back({{"tx_hash", item.tx_hash},
+                           {"wallet", item.wallet_address},
+                           {"amount_usdc", item.amount_usdc},
+                           {"reason", item.reason},
+                           {"processed", item.refund_processed}});
+    }
+    return {{"pending", std::move(pending)}, {"verified", std::move(verified)}, {"refunds", std::move(refunds)}};
+}
+
+bool adminAuthorized(const Configuration& config, const ForwardRequest& request) {
+    if (config.admin.token.empty()) {
+        return false;
+    }
+    const auto bearer = headerValue(request.headers, "Authorization");
+    const auto header = headerValue(request.headers, "X-Admin-Token");
+    if (header && *header == config.admin.token) {
+        return true;
+    }
+    return bearer && *bearer == "Bearer " + config.admin.token;
+}
+
+GatewayResponse mcpResponse(const Configuration& config, const std::string& wallet, const ForwardRequest& request,
+                            const OpenApiCatalog& catalog) {
+    nlohmann::json tools = toolCatalog(config, wallet);
+    for (const auto& tool : catalogTools(catalog, config, wallet)) {
+        tools.push_back(tool);
+    }
     GatewayResponse response;
     response.content_type = "application/json";
     response.status = 200;
@@ -216,6 +263,9 @@ GatewayRouter::GatewayRouter(std::shared_ptr<Configuration> config,
     if (!config_ || !payment_ || !identity_ || !reputation_ || !blockchain_ || !backend_) {
         throw std::invalid_argument("GatewayRouter requires configuration, verifiers, blockchain, and a backend client");
     }
+    if (!config_->openapi.backend_document.empty()) {
+        openapi_catalog_ = loadOpenApiCatalog(config_->openapi.backend_document, backend_.get());
+    }
 }
 
 GatewayResponse GatewayRouter::json(int status, std::string body) const {
@@ -246,13 +296,35 @@ void GatewayRouter::applyConfiguration(std::shared_ptr<Configuration> config) {
     }
     payment_->updateConfiguration(config);
     reputation_->updateConfiguration(config);
-    if (auto* connector = dynamic_cast<gateway::blockchain::BlockchainConnector*>(blockchain_.get())) {
+    gateway::blockchain::BlockchainQuery* query = blockchain_.get();
+    if (auto* caching = dynamic_cast<CachingChain*>(query)) {
+        query = caching->inner().get();
+    }
+    if (auto* lab = dynamic_cast<gateway::blockchain::LabChain*>(query)) {
+        lab->updateConfiguration(config);
+        query = lab->inner().get();
+    }
+    if (auto* connector = dynamic_cast<gateway::blockchain::BlockchainConnector*>(query)) {
         connector->reloadNetworkConfigs(config->networks);
         connector->setTreasuryKey(config->treasury_private_key);
         connector->setErc8004Abi(config->erc8004_abi);
         connector->setPaymentWalletOverride(config->payment_wallet_override);
     }
+    if (webhook_) {
+        webhook_->updateConfiguration(config);
+    }
+    if (!config->openapi.backend_document.empty()) {
+        openapi_catalog_ = loadOpenApiCatalog(config->openapi.backend_document, backend_.get());
+    }
     gateway::monitoring::Logger::info("configuration reload applied to in-flight requests");
+}
+
+void GatewayRouter::setWebhook(std::shared_ptr<WebhookDispatcher> webhook) {
+    webhook_ = std::move(webhook);
+}
+
+void GatewayRouter::setAdminStore(std::filesystem::path path) {
+    admin_store_ = std::move(path);
 }
 
 void GatewayRouter::addFilter(std::shared_ptr<GatewayFilter> filter) {
@@ -352,6 +424,18 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     };
 
     const auto config = configuration();
+    std::size_t header_bytes = 0;
+    for (const HttpHeader& header : request.headers) {
+        header_bytes += header.name.size() + header.value.size();
+    }
+    if (header_bytes > config->server.max_header_bytes) {
+        return finish(explained(431, "request headers too large", "Reduce header size below server.max_header_bytes."), "",
+                      0.0, 0.0);
+    }
+    if (request.body.size() > config->server.max_body_bytes) {
+        return finish(explained(413, "request body too large", "Reduce the body below server.max_body_bytes."), "", 0.0,
+                      0.0);
+    }
     auto snapshot = [&]() {
         OperatorSnapshot view;
         view.config = config.get();
@@ -386,8 +470,65 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         auto response = json(report.status_code, report.body);
         return finish(std::move(response), "", 0.0, 0.0);
     }
+    if (request.method == "GET" && path == "/live") {
+        const bool live = accepting_.load();
+        return finish(json(live ? 200 : 503, live ? R"({"status":"live"})" : R"({"status":"stopping"})"), "", 0.0, 0.0);
+    }
+    if (request.method == "GET" && path == "/ready") {
+        bool ready = accepting_.load();
+        if (ready && !config->lab.enabled) {
+            ready = false;
+            for (const auto& network : config->networks) {
+                if (network.enabled && blockchain_->isNetworkHealthy(network.network)) {
+                    ready = true;
+                    break;
+                }
+            }
+        }
+        return finish(json(ready ? 200 : 503, ready ? R"({"status":"ready"})" : R"({"status":"not_ready"})"), "", 0.0, 0.0);
+    }
+    if (request.method == "GET" && path == "/v1/ledger") {
+        return finish(json(200, ledgerDocument(payment_->ledger()).dump()), "", 0.0, 0.0);
+    }
+    if (path.rfind("/v1/admin", 0) == 0) {
+        if (!adminAuthorized(*config, request)) {
+            return finish(explained(401, "admin token required",
+                                    "Set admin.token and send Authorization: Bearer <token>."),
+                          "", 0.0, 0.0);
+        }
+        auto mutable_config = std::make_shared<Configuration>(*config);
+        nlohmann::json body = nlohmann::json::parse(request.body.empty() ? "{}" : request.body, nullptr, false);
+        if (request.method == "GET" && path == "/v1/admin/policy") {
+            return finish(json(200, nlohmann::json{{"denylist", mutable_config->wallet_policy.denylist}}.dump()), "", 0.0,
+                          0.0);
+        }
+        if (!body.is_object() || !body.contains("wallet")) {
+            return finish(explained(400, "wallet is required", "POST JSON {\"wallet\":\"0x...\"}."), "", 0.0, 0.0);
+        }
+        const std::string wallet = body.value("wallet", "");
+        bool changed = false;
+        if (request.method == "POST" && path == "/v1/admin/denylist") {
+            changed = addDenylistWallet(*mutable_config, wallet);
+        } else if (request.method == "DELETE" && path == "/v1/admin/denylist") {
+            changed = removeDenylistWallet(*mutable_config, wallet);
+        } else if (request.method == "POST" && path == "/v1/admin/allowlist") {
+            changed = addAllowlistWallet(*mutable_config, body.value("path_pattern", ""), wallet);
+        } else {
+            return finish(explained(404, "unknown admin path", "Use /v1/admin/policy, /v1/admin/denylist, or /v1/admin/allowlist."),
+                          "", 0.0, 0.0);
+        }
+        if (!changed) {
+            return finish(explained(400, "admin update rejected", "Send a 0x wallet and a configured path_pattern."), "",
+                          0.0, 0.0);
+        }
+        if (!admin_store_.empty()) {
+            saveAdminOverlay(*mutable_config, admin_store_);
+        }
+        applyConfiguration(mutable_config);
+        return finish(json(200, R"({"updated":true})"), "", 0.0, 0.0);
+    }
     if (path == "/mcp" && (request.method == "GET" || request.method == "POST")) {
-        return finish(mcpResponse(*config, blockchain_->paymentWallet(), request), "", 0.0, 0.0);
+        return finish(mcpResponse(*config, blockchain_->paymentWallet(), request, openapi_catalog_), "", 0.0, 0.0);
     }
     if (path == "/v1/auth") {
         const auto rewritten = requestFromEdge(request);
@@ -478,6 +619,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         const bool refunded = payment_->processRefund(tx_hash, refund_wallet, gas_fee);
         if (!refunded) {
             return finish(json(409, R"({"error":"refund blocked"})"), *wallet, 0.0, 0.0);
+        }
+        if (webhook_) {
+            webhook_->emit("payment.refunded", tx_hash, refund_wallet, gas_fee, "refund processed");
         }
         const auto stored = payment_->findRefund(tx_hash);
         nlohmann::json payload = {{"refunded", true},
@@ -723,6 +867,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
 
     const PaymentResponse verified = settlePresentedPayment();
     payment_verified = verified.status == PaymentResponse::Status::VERIFIED;
+    if (payment_verified && webhook_ && payment_request.tx_hash) {
+        webhook_->emit("payment.verified", *payment_request.tx_hash, *wallet, endpoint.price_usdc, verified.message);
+    }
     if (!payment_verified) {
         if (debited) {
             payment_->creditPrepaid(*wallet, endpoint.price_usdc);
@@ -793,13 +940,27 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
 
     const auto connect_timeout = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::min(endpoint.backend_timeout, std::chrono::seconds{5}));
-    const ForwardResult backend = backend_->forward(endpoint.backend_url, outbound, connect_timeout, std::chrono::seconds{30});
+    ForwardResult backend = backend_->forward(endpoint.backend_url, outbound, connect_timeout, std::chrono::seconds{30});
+    if (backend.kind == ForwardResult::Kind::ConnectionFailed) {
+        for (const std::string& url : endpoint.backend_urls) {
+            if (url.empty() || url == endpoint.backend_url) {
+                continue;
+            }
+            backend = backend_->forward(url, outbound, connect_timeout, std::chrono::seconds{30});
+            if (backend.kind != ForwardResult::Kind::ConnectionFailed) {
+                break;
+            }
+        }
+    }
     const std::string tx_hash = payment_request.tx_hash.value_or("");
     if (backend.kind == ForwardResult::Kind::ConnectionFailed) {
         if (debited) {
             payment_->creditPrepaid(*wallet, endpoint.price_usdc);
         } else if (!tx_hash.empty()) {
             payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, "backend_connection_failed", network);
+            if (webhook_) {
+                webhook_->emit("payment.refundable", tx_hash, *wallet, endpoint.price_usdc, "backend_connection_failed");
+            }
         }
         if (metrics_) {
             metrics_->recordError("backend_connection");
@@ -813,6 +974,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
             payment_->creditPrepaid(*wallet, endpoint.price_usdc);
         } else if (!tx_hash.empty()) {
             payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, "backend_timeout", network);
+            if (webhook_) {
+                webhook_->emit("payment.refundable", tx_hash, *wallet, endpoint.price_usdc, "backend_timeout");
+            }
         }
         if (metrics_) {
             metrics_->recordError("backend_timeout");
@@ -844,6 +1008,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         payment_->creditPrepaid(*wallet, endpoint.price_usdc);
     } else if (backend.status >= 500 && !tx_hash.empty()) {
         payment_->markRefundable(tx_hash, *wallet, endpoint.price_usdc, "backend_5xx", network);
+        if (webhook_) {
+            webhook_->emit("payment.refundable", tx_hash, *wallet, endpoint.price_usdc, "backend_5xx");
+        }
         if (metrics_) {
             metrics_->recordError("backend_5xx");
         }

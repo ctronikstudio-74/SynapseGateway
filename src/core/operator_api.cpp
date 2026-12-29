@@ -73,6 +73,9 @@ nlohmann::json publicEndpoints() {
     return nlohmann::json::array({
         {{"method", "GET"}, {"path", "/"}, {"purpose", "Operator landing page"}},
         {{"method", "GET"}, {"path", "/health"}, {"purpose", "Process and chain health"}},
+        {{"method", "GET"}, {"path", "/live"}, {"purpose", "Process is accepting requests"}},
+        {{"method", "GET"}, {"path", "/ready"}, {"purpose", "Process can serve paid traffic"}},
+        {{"method", "GET"}, {"path", "/v1/ledger"}, {"purpose", "Pending, verified, and refundable payments"}},
         {{"method", "GET"}, {"path", "/v1/status"}, {"purpose", "Runtime status, routes, and networks"}},
         {{"method", "GET"}, {"path", "/v1/quote"}, {"purpose", "Price preview for a path, no signature"}},
         {{"method", "GET"}, {"path", "/openapi.json"}, {"purpose", "OpenAPI document of this process"}},
@@ -202,7 +205,8 @@ bool isPublicDiscoveryPath(std::string_view method, std::string_view path) {
     if (method == "OPTIONS") {
         return true;
     }
-    if (method == "GET" && (path == "/" || path == "/health" || path == "/v1/status" || path == "/v1/quote" ||
+    if (method == "GET" && (path == "/" || path == "/health" || path == "/live" || path == "/ready" ||
+                            path == "/v1/status" || path == "/v1/quote" || path == "/v1/ledger" ||
                             path == "/openapi.json" || path == "/.well-known/agent-card.json" || path == "/mcp")) {
         return true;
     }
@@ -289,6 +293,9 @@ nlohmann::json buildOpenApiDocument(const OperatorSnapshot& snapshot) {
     };
     addGet("/", "Operator landing page");
     addGet("/health", "Process and chain health");
+    addGet("/live", "Process is accepting requests");
+    addGet("/ready", "Process can serve paid traffic");
+    addGet("/v1/ledger", "Payment ledger");
     addGet("/v1/status", "Runtime status");
     paths["/v1/quote"] = {{"get",
                            {{"summary", "Price preview for a backend path"},
@@ -377,6 +384,9 @@ std::string buildLandingHtml(const OperatorSnapshot& snapshot) {
          << "<p>Collection wallet: <code>" << htmlEscape(snapshot.payment_wallet) << "</code></p>"
          << "<h2>Try these public URLs</h2><ul>"
          << "<li><a href=\"/health\">/health</a> — process and chain health</li>"
+         << "<li><a href=\"/live\">/live</a> — process is accepting requests</li>"
+         << "<li><a href=\"/ready\">/ready</a> — ready for paid traffic</li>"
+         << "<li><a href=\"/v1/ledger\">/v1/ledger</a> — payment ledger</li>"
          << "<li><a href=\"/v1/status\">/v1/status</a> — runtime status</li>"
          << "<li><a href=\"/v1/quote?path=/api/hello\">/v1/quote?path=/api/hello</a> — price of a path</li>"
          << "<li><a href=\"/openapi.json\">/openapi.json</a> — OpenAPI document</li>"

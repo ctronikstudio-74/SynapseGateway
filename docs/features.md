@@ -22,7 +22,7 @@ On startup the process derives the collection address with CREATE2 from `payment
 
 ## Request path
 
-`GET /`, `GET /health`, `GET /v1/status`, `GET /v1/quote`, `GET /openapi.json`, `GET /.well-known/agent-card.json`, `GET /mcp`, and `POST /mcp` do not require a signature. `GET /` is the operator landing page. `GET /v1/quote?path=` reports the matched route price without issuing a payment reference. Health returns 200 only when every enabled network is healthy, otherwise 503 with a per-network detail. `GET` or `POST /v1/auth` reads the original method and URI from the edge-proxy headers and then follows the list below. That path never calls the backend. Error bodies keep `error` and add `hint`. Responses carry `X-Request-Id`.
+`GET /`, `GET /health`, `GET /live`, `GET /ready`, `GET /v1/status`, `GET /v1/quote`, `GET /v1/ledger`, `GET /openapi.json`, `GET /.well-known/agent-card.json`, `GET /mcp`, and `POST /mcp` do not require a signature. `GET /` is the operator landing page. `GET /v1/quote?path=` reports the matched route price without issuing a payment reference. Health returns 200 only when every enabled network is healthy, otherwise 503 with a per-network detail. `/live` reports process liveness. `/ready` reports whether paid traffic can be served. `GET` or `POST /v1/auth` reads the original method and URI from the edge-proxy headers and then follows the list below. That path never calls the backend. Error bodies keep `error` and add `hint`. Responses carry `X-Request-Id`.
 
 Every protected request follows this order.
 

@@ -50,6 +50,7 @@ struct EndpointConfig {
     std::vector<ProofType> required_proofs; ///< Required proof-of-work types (combinations allowed)
     std::vector<std::string> allowlist; ///< Empty accepts every wallet; otherwise the wallet must be listed
     std::string backend_url;            ///< Target backend API URL
+    std::vector<std::string> backend_urls; ///< Optional failover URLs, tried after backend_url
     std::chrono::seconds backend_timeout{5}; ///< Backend connection timeout
     uint32_t rate_limit_per_minute;     ///< Maximum requests per minute per wallet address
     bool new_agents_allowed;            ///< Allow agents without reputation data
@@ -110,6 +111,10 @@ struct ServerConfig {
     uint16_t listen_port;               ///< HTTP server port (default: 8080)
     uint16_t monitoring_port;           ///< Prometheus metrics port (default: 9090)
     uint32_t thread_pool_size;          ///< Number of worker threads for request handling
+    std::string tls_cert;               ///< PEM certificate. Empty keeps plain HTTP
+    std::string tls_key;                ///< PEM private key for tls_cert
+    uint32_t max_header_bytes = 16384;  ///< Combined request header size limit
+    uint32_t max_body_bytes = 1048576;  ///< Request body size limit
 
     /**
      * @brief Equality comparison for configuration validation
@@ -158,11 +163,42 @@ struct MonitoringConfig {
     bool opentelemetry_enabled = false; ///< Export one OTLP HTTP span per request when an endpoint is set
     std::string otlp_endpoint;          ///< OTLP HTTP JSON endpoint. Empty keeps tracing off
     std::string log_level;              ///< Logging level: "trace", "debug", "info", "warn", "error"
+    bool resource_warnings = true;      ///< Log when CPU or memory crosses 80 percent
 
-    /**
-     * @brief Equality comparison for configuration validation
-     */
     bool operator==(const MonitoringConfig& other) const = default;
+};
+
+struct LabConfig {
+    bool enabled = false;               ///< Local identity, reputation, and payment without a live registry
+
+    bool operator==(const LabConfig& other) const = default;
+};
+
+struct AdminConfig {
+    std::string token;                  ///< Empty disables the admin API
+
+    bool operator==(const AdminConfig& other) const = default;
+};
+
+struct WebhookConfig {
+    std::string url;                    ///< Empty disables payment webhooks
+    std::string secret;                 ///< Optional HMAC-SHA256 secret sent as X-Synapse-Signature
+
+    bool operator==(const WebhookConfig& other) const = default;
+};
+
+struct OpenApiConfig {
+    std::string backend_document;       ///< OpenAPI URL or file used for MCP tools and endpoint import
+    double default_price_usdc = 0.0;    ///< Price applied to imported operations
+    double default_trust_threshold = 0.0;
+
+    bool operator==(const OpenApiConfig& other) const = default;
+};
+
+struct SubscriptionConfig {
+    bool enabled = true;                ///< Prefer eth_subscribe, fall back to receipt polling
+
+    bool operator==(const SubscriptionConfig& other) const = default;
 };
 
 /**
@@ -197,12 +233,19 @@ struct Configuration {
 
     // Monitoring configuration
     MonitoringConfig monitoring;
+    LabConfig lab;
+    AdminConfig admin;
+    WebhookConfig webhooks;
+    OpenApiConfig openapi;
+    SubscriptionConfig subscriptions;
 
     /**
      * @brief Equality comparison for round-trip testing (Requirement 14.7)
      */
     bool operator==(const Configuration& other) const = default;
 };
+
+[[nodiscard]] std::vector<std::string> endpointBackends(const EndpointConfig& endpoint);
 
 // Utility functions for enum conversion
 
