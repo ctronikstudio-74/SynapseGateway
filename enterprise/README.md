@@ -2,7 +2,7 @@
 
 CTronik Studio software production. Commercial control plane for SynapseGateway. This is a separate product: it does not replace the gateway. It watches the process, keeps history, and gives operators a paid operations suite.
 
-Version 1.0.0. Evaluation lasts 14 days. A commercial key unlocks continued use.
+Version 1.0.0. 
 
 Author: Ivan Rovano  
 Reference: ctronikstudio@gmail.com  

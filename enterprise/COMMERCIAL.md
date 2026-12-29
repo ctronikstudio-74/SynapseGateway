@@ -14,14 +14,12 @@ Synapse Enterprise is the paid operations suite for teams that already run Synap
 | Operations | Control + Policy Studio + Ledger Desk + Reputation Board | Paid |
 | Studio | Operations + Invoice Mill + Agent Workbench | Paid |
 
-Evaluation is 14 days on one seat. After that the API returns HTTP 402 until a commercial key is activated.
 
 Orders and seat changes: Ivan Rovano, ctronikstudio@gmail.com.
 
 ## What the customer receives
 
 - The control plane sources in this directory, under [LICENSE](LICENSE)
-- Offline license activation
 - Runbooks for every module in the suite
 - Gateway configuration notes for `admin.token` and Prometheus
 
