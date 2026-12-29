@@ -2,7 +2,7 @@
 
 SynapseGateway sits between AI agents and an HTTP API you already run. Agents call the gateway. The gateway checks identity, reputation, and payment, then forwards the request to your backend. Your API stays as it is.
 
-Version 0.3.1. C++20. GPL-3.0-only. CTronik Studio software production.
+Version 0.3.1. C++20. GPL-3.0-only. CTronik Studio software production www.ctronik.it
 
 ```text
   AI agent                         Your API
@@ -278,6 +278,6 @@ SynapseGateway, the SDK, examples, and documentation outside `enterprise/` are f
 
 Synapse Enterprise in `enterprise/` is a separate paid product under the CTronik Studio commercial license. See [enterprise/LICENSE](enterprise/LICENSE). Buying or evaluating that suite does not change the GPL rights in the gateway.
 
-Production support and the enterprise distribution are listed with SynapseMFT and Synapse Firewall at <https://c-tronik.com/products/>.
+Production support and the enterprise distribution are listed with SynapseMFT and Synapse Firewall at <https://c-tronik.it/products/>.
 
-This is a beta version. Other tools: [www.ctronik.com](https://www.ctronik.com).
+This is a beta version. Other tools: www.ctronik.it
