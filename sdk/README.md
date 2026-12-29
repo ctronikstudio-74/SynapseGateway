@@ -1,4 +1,4 @@
-# SynapseGateway SDK 0.3.0
+# SynapseGateway SDK 0.3.1
 
 Client per chiamare un SynapseGateway già in esecuzione. Il core e questi SDK restano GPL-3.0-only. Non aprono una porta, non incassano e non sostituiscono il processo `SynapseGateway`.
 

@@ -1,4 +1,4 @@
-"""Client for the SynapseGateway 0.3.0 HTTP protocol."""
+"""Client for the SynapseGateway 0.3.1 HTTP protocol."""
 
 from synapse_gateway.client import CallResult, Client, Payment, Quote
 from synapse_gateway.signer import EthAccountSigner, Signer

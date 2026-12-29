@@ -1,6 +1,6 @@
 # SynapseGateway configuration
 
-Version 0.3.0. This directory contains configuration files for the SynapseGateway reverse proxy. `SynapseGateway check config/gateway.toml` validates a file without listening. `otlp_endpoint` stays empty unless tracing is turned on.
+Version 0.3.1. This directory contains configuration files for the SynapseGateway reverse proxy. `SynapseGateway check config/gateway.toml` validates a file without listening. `otlp_endpoint` stays empty unless tracing is turned on.
 
 ## Configuration Files
 
@@ -149,7 +149,8 @@ SynapseGateway polls the configuration file about once a second. A valid change 
 
 Run configuration validation before starting:
 ```bash
-./build/bin/agentgateway --config config/gateway.toml --validate
+./SynapseGateway check config/gateway.toml
+./SynapseGateway routes config/gateway.toml
 ```
 
 ### Log Configuration Details
@@ -157,7 +158,7 @@ Run configuration validation before starting:
 Enable debug logging to see active configuration:
 ```bash
 # Set log_level = "debug" in config
-./build/bin/agentgateway --config config/gateway.toml
+./SynapseGateway config/gateway.toml
 ```
 
 ### Common Issues

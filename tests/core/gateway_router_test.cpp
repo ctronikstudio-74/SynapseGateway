@@ -204,6 +204,35 @@ TEST(GatewayRouterTest, RejectsMissingSignatureWalletAndEnforcesThePipeline) {
     const auto health = router.handle(gateway::core::ForwardRequest{"GET", "/health", {}, {}});
     EXPECT_EQ(health.status, 200);
 
+    const auto landing = router.handle(gateway::core::ForwardRequest{"GET", "/", {}, {}});
+    EXPECT_EQ(landing.status, 200);
+    EXPECT_NE(landing.body.find("Pay-per-call gateway"), std::string::npos);
+    bool saw_request_id = false;
+    for (const auto& header : landing.headers) {
+        saw_request_id = saw_request_id || header.name == "X-Request-Id";
+    }
+    EXPECT_TRUE(saw_request_id);
+
+    const auto preview = router.handle(gateway::core::ForwardRequest{"GET", "/v1/quote?path=/api/paid", {}, {}});
+    EXPECT_EQ(preview.status, 200);
+    EXPECT_NE(preview.body.find("0.001"), std::string::npos);
+
+    const auto status = router.handle(gateway::core::ForwardRequest{"GET", "/v1/status", {}, {}});
+    EXPECT_EQ(status.status, 200);
+    EXPECT_NE(status.body.find("payment_wallet"), std::string::npos);
+
+    const auto openapi = router.handle(gateway::core::ForwardRequest{"GET", "/openapi.json", {}, {}});
+    EXPECT_EQ(openapi.status, 200);
+    EXPECT_NE(openapi.body.find("3.0.3"), std::string::npos);
+
+    const auto preflight = router.handle(gateway::core::ForwardRequest{"OPTIONS", "/api/paid", {}, {}});
+    EXPECT_EQ(preflight.status, 204);
+
+    auto unsigned_call = gateway::core::ForwardRequest{"GET", "/api/free", {}, {}};
+    const auto denied = router.handle(unsigned_call);
+    EXPECT_EQ(denied.status, 401);
+    EXPECT_NE(denied.body.find("hint"), std::string::npos);
+
     const auto free_call = router.handle(call("GET", "/api/free", kWallet));
     EXPECT_EQ(free_call.status, 200);
     EXPECT_EQ(free_call.body, "ok");

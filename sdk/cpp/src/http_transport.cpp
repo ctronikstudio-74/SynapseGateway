@@ -71,7 +71,7 @@ HttpResponse post(Stream& stream, const ParsedUrl& url, const std::string& metho
         throw std::invalid_argument("unsupported HTTP method");
     }
     request.set(http::field::host, url.host);
-    request.set(http::field::user_agent, "SynapseGateway-SDK/0.3.0");
+    request.set(http::field::user_agent, "SynapseGateway-SDK/0.3.1");
     request.set(http::field::accept, "application/json");
     for (const auto& [name, value] : headers) {
         request.set(name, value);

@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * Java client for SynapseGateway 0.3.0.
+ * Java client for SynapseGateway 0.3.1.
  * The signer returns the 65-byte EIP-712 signature of the AgentGateway domain, version 1.
  */
 public final class GatewayClient {

@@ -1,6 +1,6 @@
 # SynapseGateway HTTP API
 
-Version 0.3.0. SynapseGateway sits between an AI agent and an existing HTTP API. The agent calls a protected path, passes the identity and reputation checks, receives HTTP 402 with the price and payment wallet, pays on the selected network, then retries with the transaction hash. The gateway then forwards the call to the configured backend. The EIP-712 domain is `AgentGateway` version `1`.
+Version 0.3.1. SynapseGateway sits between an AI agent and an existing HTTP API. The agent calls a protected path, passes the identity and reputation checks, receives HTTP 402 with the price and payment wallet, pays on the selected network, then retries with the transaction hash. The gateway then forwards the call to the configured backend. The EIP-712 domain is `AgentGateway` version `1`.
 
 ## Request headers
 
@@ -77,7 +77,7 @@ The agent response gains `X-Payment-Amount` and `X-Transaction-Hash`.
 | --- | --- |
 | 200 | Health is good, the agent card or MCP catalog was returned, the backend succeeded, or `/v1/auth` allowed the call. |
 | 400 | `/v1/auth` is missing `X-Original-URI` and `X-Original-Method` (or their ForwardAuth aliases), or a JSON body is not an object the route accepts. |
-| 401 | Signature or wallet is missing. |
+| 401 | Signature or wallet is missing. The body includes a `hint`. |
 | 402 | Payment is missing, pending, short, or invalid. |
 | 403 | The wallet is denied, it is outside the endpoint allowlist, the identity NFT is missing or newer than `minimum_nft_age_seconds`, the reputation check failed, or a filter stopped the request. Identity and reputation run before the 402. A verified `X-Payment-Tx` presented with that denial is marked refundable on the quote network. |
 | 409 | Transaction hash was already used after the 24 hour cache, or a refund was blocked. |
@@ -91,6 +91,24 @@ Backend HTTP 5xx responses are forwarded as-is and the payment is marked refunda
 ## Decision endpoint
 
 `GET` or `POST /v1/auth` is the hook for Envoy ext_authz, Traefik ForwardAuth, and nginx `auth_request`. Send the original method in `X-Original-Method` or `X-Forwarded-Method`, and the original path in `X-Original-URI`, `X-Forwarded-Uri`, or `X-Envoy-Original-Path`. The original agent headers, including the signature, are required. A 200 body is `{"allowed":true}` and the identity headers are on the response. The backend is not called. Any other status is the denial the agent would have received. A POST whose signature covers a body must forward that body.
+
+## Public operator URLs
+
+These paths need no signature.
+
+| Path | Purpose |
+| --- | --- |
+| `GET /` | HTML landing page. `Accept: application/json` returns JSON |
+| `GET /health` | Process and chain health |
+| `GET /v1/status` | Version, wallet, routes, network health, in-flight count |
+| `GET /v1/quote?path=/api/v1/chat` | Price preview. Does not issue a payment reference |
+| `GET /openapi.json` | OpenAPI 3 document |
+| `GET /.well-known/agent-card.json` | ERC-8004 agent card |
+| `GET` or `POST /mcp` | Route catalog |
+
+`OPTIONS` on any path returns 204 with CORS headers so a browser tool can call the public URLs.
+
+Error bodies keep `error` and add `hint`. Every response includes `X-Request-Id` and `X-SynapseGateway-Version`.
 
 ## Agent card
 

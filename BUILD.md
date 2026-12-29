@@ -1,6 +1,6 @@
 # SynapseGateway build instructions
 
-Version 0.3.0. The CMake target and the executable are both named `SynapseGateway`. `SynapseGateway check config.toml` validates a file and prints the CREATE2 collection address without listening.
+Version 0.3.1. The CMake target and the executable are both named `SynapseGateway`. `SynapseGateway check config.toml` validates a file and prints the CREATE2 collection address without listening.
 
 ## Prerequisites
 
@@ -238,10 +238,17 @@ The build system automatically links required platform libraries:
 
 ## Next Steps
 
-After successful build:
-1. Dependencies will be added in task 1.2 (Drogon, Boost, OpenSSL, etc.)
-2. Unit tests will be added in task 1.2
-3. Run the executable: `./out/build/<preset>/SynapseGateway config/gateway.dev.toml`
+After a successful build:
+
+```bash
+python3 examples/demo_backend.py
+./build/macos-clang-release/SynapseGateway check config/gateway.dev.toml
+./build/macos-clang-release/SynapseGateway routes config/gateway.dev.toml
+./build/macos-clang-release/SynapseGateway --help
+./build/macos-clang-release/SynapseGateway config/gateway.dev.toml
+```
+
+Then open `http://127.0.0.1:8080/` or run `bash examples/smoke.sh`.
 
 ## References
 

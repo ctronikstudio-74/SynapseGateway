@@ -1,5 +1,5 @@
-# AgentGateway Development Configuration
-# Optimized for local development and testing
+# SynapseGateway development configuration
+# Free routes for a first local run. Start examples/demo_backend.py before calling /api/.*
 
 [server]
 listen_address = "127.0.0.1"

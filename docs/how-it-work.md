@@ -1,6 +1,6 @@
 # Come funziona SynapseGateway
 
-Versione 0.3.0. I client in `sdk/` (C++, Python, TypeScript, Java, C#, Lua) firmano e chiamano questo processo. Il core resta GPL-3.0-only. Supporto e distribuzione enterprise, insieme a SynapseMFT e Synapse Firewall, si ordinano su <https://c-tronik.com/products/>. Il catalogo completo, in inglese, è [docs/features.md](features.md). `SynapseGateway check config/gateway.dev.toml` valida il file e stampa il wallet di incasso senza aprire la porta. All’avvio lo stesso indirizzo finisce nel log. `GET /v1/auth` è la decisione per Envoy, Traefik e nginx. `GET /mcp` elenca le route. Uno span OTLP parte solo se `opentelemetry_enabled` è vero e `otlp_endpoint` è valorizzato. SynapseGateway è un reverse proxy C++20 per API usate da agenti. Intercetta la richiesta HTTP, applica il protocollo x402 e i controlli ERC-8004, poi inoltra la chiamata al backend configurato. Il binario è `SynapseGateway`. Il dominio EIP-712 firmato dagli agenti resta `AgentGateway` versione `1`.
+Versione 0.3.1. I client in `sdk/` (C++, Python, TypeScript, Java, C#, Lua) firmano e chiamano questo processo. Il core resta GPL-3.0-only. Supporto e distribuzione enterprise, insieme a SynapseMFT e Synapse Firewall, si ordinano su <https://c-tronik.com/products/>. Il catalogo completo, in inglese, è [docs/features.md](features.md). `SynapseGateway check config/gateway.dev.toml` valida il file e stampa il wallet di incasso senza aprire la porta. All’avvio lo stesso indirizzo finisce nel log. `GET /v1/auth` è la decisione per Envoy, Traefik e nginx. `GET /mcp` elenca le route. Uno span OTLP parte solo se `opentelemetry_enabled` è vero e `otlp_endpoint` è valorizzato. SynapseGateway è un reverse proxy C++20 per API usate da agenti. Intercetta la richiesta HTTP, applica il protocollo x402 e i controlli ERC-8004, poi inoltra la chiamata al backend configurato. Il binario è `SynapseGateway`. Il dominio EIP-712 firmato dagli agenti resta `AgentGateway` versione `1`.
 
 ## Avvio
 
@@ -25,7 +25,7 @@ Il file di sviluppo lascia gli endpoint a prezzo zero e punta il backend a `http
 
 ## Percorso di una richiesta
 
-`GET /health` e `GET /.well-known/agent-card.json` non richiedono firma. La salute risponde 200 se tutte le reti abilitate sono sane, altrimenti 503 con il dettaglio per rete. La scheda agente elenca route, prezzi, wallet e reti.
+`GET /`, `GET /health`, `GET /v1/status`, `GET /v1/quote`, `GET /openapi.json`, `GET /.well-known/agent-card.json` e `GET /mcp` non richiedono firma. La pagina `/` elenca le URL pubbliche e le route. La salute risponde 200 se tutte le reti abilitate sono sane, altrimenti 503 con il dettaglio per rete. La scheda agente elenca route, prezzi, wallet e reti. I corpi di errore tengono `error` e aggiungono `hint`.
 
 Ogni altro path segue questa sequenza.
 

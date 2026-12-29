@@ -1,16 +1,8 @@
-# SynapseGateway is a C++ gateway that lets an AI agent pay for an API with a stablecoin transfer, prove an ERC-8004 identity, and reach the existing backend. 
-The sources and the project are released under GPL-3.0 and open-sources. This is a beta version -  work in progress....
-www.ctronik.com for other info and tools.
+# SynapseGateway
 
-BUILD FILES IN UPDATE AND WORK IN PROGRESS !! we are fixing build and docker files on some days.. 
+SynapseGateway sits between AI agents and an HTTP API you already run. Agents call the gateway. The gateway checks identity, reputation, and payment, then forwards the request to your backend. Your API stays as it is.
 
-SynapseGateway sits between AI agents and an existing HTTP API. Agents call the gateway. The gateway checks identity, reputation, and payment, then forwards the request to your backend. Your API stays as it is.
-
-Version 0.3.0. C++20. GPL-3.0-only.
-
-SYNAPSE AGENTIC GATEWAY :
-## Features
->>>>>>> refs/remotes/origin/main
+Version 0.3.1. C++20. GPL-3.0-only.
 
 ```text
   AI agent                         Your API
@@ -38,19 +30,53 @@ Use it when agents should pay per call with a stablecoin, prove an ERC-8004 iden
 4. The agent pays, retries with the transaction hash, and the gateway forwards the call to `backend_url`.
 5. The backend sees the original request plus identity headers such as `X-Agent-Wallet` and `X-Agent-Reputation`.
 
+Open `http://127.0.0.1:8080/` after start. That page lists the public URLs and the configured routes.
+
 Public routes that skip the signature:
 
 | Path | Purpose |
 | --- | --- |
+| `GET /` | Operator landing page. Send `Accept: application/json` for JSON |
 | `GET /health` | Process and chain health |
+| `GET /v1/status` | Runtime status, routes, networks, collection wallet |
+| `GET /v1/quote?path=/api/hello` | Price and trust threshold for a path, no signature |
+| `GET /openapi.json` | OpenAPI document of this process |
 | `GET /.well-known/agent-card.json` | Service card: routes, prices, wallet, networks |
 | `GET /mcp` | Route catalog for agent builders |
 
 A protected call still needs a valid signature and an identity NFT on the configured registry. The development file sets prices to zero so a first local run can skip payment. Registries in the sample files are placeholders: point them at real ERC-8004 contracts before expecting identity checks to succeed.
 
+Error responses keep the `error` field and add a `hint` that says what to send next. Every response carries `X-Request-Id`.
+
+## First local run
+
+You need a C++20 compiler, CMake 3.20+, and [vcpkg](https://github.com/microsoft/vcpkg). After the binary exists:
+
+```bash
+# terminal 1: the API the gateway will call
+python3 examples/demo_backend.py
+
+# terminal 2: validate, list routes, start
+./build/macos-clang-release/SynapseGateway check config/gateway.dev.toml
+./build/macos-clang-release/SynapseGateway routes config/gateway.dev.toml
+./build/macos-clang-release/SynapseGateway config/gateway.dev.toml
+```
+
+Then:
+
+```bash
+curl -s http://127.0.0.1:8080/
+curl -s http://127.0.0.1:8080/v1/status
+bash examples/smoke.sh
+```
+
+`SynapseGateway --help` prints every command. With no argument the process reads `config/gateway.dev.toml`.
+
+The development file listens on `127.0.0.1:8080`. Start the demo backend, or change `backend_url`, before calling a protected path. Identity checks still need a real registry if you raise `trust_threshold` or point the registries at live contracts.
+
 ## Quick start with Docker
 
-This is the shortest path. The first build compiles the C++ dependencies and takes a while.
+The first build compiles the C++ dependencies and takes a while.
 
 ```bash
 git clone https://github.com/ctronikstudio-74/SynapseGateway.git
@@ -61,12 +87,12 @@ docker compose up --build
 In another terminal:
 
 ```bash
+curl -s http://127.0.0.1:8080/
 curl -i http://127.0.0.1:8080/health
-curl -s http://127.0.0.1:8080/.well-known/agent-card.json
-curl -s http://127.0.0.1:8080/mcp
+curl -s http://127.0.0.1:8080/v1/status
 ```
 
-The gateway listens on **8080**. Prometheus metrics are on **9090**. Compose also starts Prometheus on **9091** and Grafana on **3000**.
+The gateway listens on **8080**. Prometheus metrics are on **9090**. Compose also starts Prometheus on **9091** and Grafana on **3000**. Grafana occupies host port 3000, so a local demo backend on 3000 needs another port when Compose is running.
 
 To send traffic to an API on your machine:
 
@@ -82,8 +108,6 @@ TARGET_API_URL=http://host.docker.internal:3000 docker compose up --build
 
 ## Quick start from source
 
-You need a C++20 compiler, CMake 3.20+, and [vcpkg](https://github.com/microsoft/vcpkg).
-
 ```bash
 git clone https://github.com/microsoft/vcpkg.git
 ./vcpkg/bootstrap-vcpkg.sh          # Windows: .\vcpkg\bootstrap-vcpkg.bat
@@ -98,8 +122,7 @@ cd SynapseGateway
 ```bash
 cmake --preset linux-gcc-release
 cmake --build --preset linux-gcc-release
-./build/linux-gcc-release/SynapseGateway check config/gateway.dev.toml
-./build/linux-gcc-release/SynapseGateway config/gateway.dev.toml
+./build/linux-gcc-release/SynapseGateway --help
 ```
 
 **macOS**
@@ -107,8 +130,7 @@ cmake --build --preset linux-gcc-release
 ```bash
 cmake --preset macos-clang-release
 cmake --build --preset macos-clang-release
-./build/macos-clang-release/SynapseGateway check config/gateway.dev.toml
-./build/macos-clang-release/SynapseGateway config/gateway.dev.toml
+./build/macos-clang-release/SynapseGateway --help
 ```
 
 **Windows (PowerShell)**
@@ -116,31 +138,37 @@ cmake --build --preset macos-clang-release
 ```powershell
 cmake --preset windows-msvc-release
 cmake --build --preset windows-msvc-release
-.\build\windows-msvc-release\SynapseGateway.exe check config\gateway.dev.toml
-.\build\windows-msvc-release\SynapseGateway.exe config\gateway.dev.toml
+.\build\windows-msvc-release\SynapseGateway.exe --help
 ```
 
 `check` validates the file and prints the collection wallet. The process stays offline.
 
-`config/gateway.dev.toml` listens on `127.0.0.1:8080` and forwards `/api/.*` to `http://localhost:3000`. Start that backend, or change `backend_url`, before calling a protected path.
-
-Smoke checks:
-
-```bash
-curl -i http://127.0.0.1:8080/health
-curl -s http://127.0.0.1:8080/.well-known/agent-card.json
-curl -s http://127.0.0.1:8080/mcp
-```
-
 Tests:
 
 ```bash
-ctest --preset linux-gcc-release
+ctest --preset macos-clang-release
 ```
+
+## Commands
+
+| Command | Effect |
+| --- | --- |
+| `SynapseGateway [config.toml]` | Start the proxy |
+| `SynapseGateway check [config.toml]` | Validate the file, print the collection wallet |
+| `SynapseGateway routes [config.toml]` | Print paths, prices, trust, backends |
+| `SynapseGateway healthcheck [port]` | Probe `GET /health` on localhost |
+| `SynapseGateway --help` | Usage |
+| `SynapseGateway --version` | Version |
 
 ## A paid call
 
-Price lives on each endpoint (`price_usdc`). Zero skips the chain payment. A positive price with no payment proof returns 402:
+Price lives on each endpoint (`price_usdc`). Zero skips the chain payment. Preview the price without signing:
+
+```bash
+curl -s "http://127.0.0.1:8080/v1/quote?path=/api/v1/chat"
+```
+
+A positive price with no payment proof returns 402:
 
 ```bash
 curl -i http://127.0.0.1:8080/api/v1/chat \
@@ -211,9 +239,10 @@ The collection wallet is derived with CREATE2 from `payment_wallet_seed`. Keep t
 | [docs/features.md](docs/features.md) | Request path, payments, refunds, filters, MCP |
 | [docs/api.md](docs/api.md) | Headers, 402 body, status codes, curl |
 | [docs/deployment.md](docs/deployment.md) | Build, Docker, systemd, Prometheus |
-| [docs/funzionamento.md](docs/funzionamento.md) | Same flow, in Italian |
+| [docs/how-it-work.md](docs/how-it-work.md) | Same flow, in Italian |
 | [config/README.md](config/README.md) | TOML fields |
 | [sdk/README.md](sdk/README.md) | Client libraries |
+| [examples/README.md](examples/README.md) | Demo backend and smoke checks |
 | [BUILD.md](BUILD.md) | Compiler and preset notes |
 
 ## License
@@ -221,3 +250,5 @@ The collection wallet is derived with CREATE2 from `payment_wallet_seed`. Keep t
 GNU General Public License v3.0 only. See [LICENSE.md](LICENSE.md).
 
 Production support and the enterprise distribution are listed with SynapseMFT and Synapse Firewall at <https://c-tronik.com/products/>.
+
+The sources and the project are released under GPL-3.0. This is a beta version. Other tools: [www.ctronik.com](https://www.ctronik.com).

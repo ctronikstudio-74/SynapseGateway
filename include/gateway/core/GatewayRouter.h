@@ -65,6 +65,7 @@ private:
     gateway::utils::RateLimiter rate_limiter_;
     mutable std::mutex config_mutex_;
     std::function<std::chrono::steady_clock::time_point()> clock_;
+    std::chrono::system_clock::time_point started_at_{std::chrono::system_clock::now()};
     std::atomic<bool> accepting_{true};
     std::atomic<std::uint64_t> in_flight_{0};
     std::atomic<std::uint64_t> request_ids_{0};

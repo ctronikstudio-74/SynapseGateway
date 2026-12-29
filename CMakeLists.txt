@@ -2,7 +2,7 @@
 # Supports cross-platform compilation: Windows (MSVC), Linux (GCC/Clang), macOS (Clang)
 
 cmake_minimum_required(VERSION 3.20)
-project(SynapseGateway VERSION 0.3.0 LANGUAGES CXX)
+project(SynapseGateway VERSION 0.3.1 LANGUAGES CXX)
 
 # ============================================================================
 # C++20 Standard Configuration
@@ -230,6 +230,8 @@ add_library(gateway_core STATIC
     src/core/GatewayRouter.cpp
     src/core/x402_adapter.cpp
     src/core/agent_card.cpp
+    src/core/operator_api.cpp
+    src/cli.cpp
     src/http/HttpServer.cpp
     src/http/health_probe.cpp
 )
@@ -238,6 +240,7 @@ target_compile_features(gateway_core PUBLIC cxx_std_20)
 target_include_directories(gateway_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+target_compile_definitions(gateway_core PUBLIC SYNAPSE_GATEWAY_VERSION="${PROJECT_VERSION}")
 target_link_libraries(gateway_core PUBLIC
     tomlplusplus::tomlplusplus
     Threads::Threads
@@ -351,6 +354,8 @@ if(BUILD_TESTING)
     gateway_add_test(header_policy_test tests/core/header_policy_test.cpp)
     gateway_add_test(payment_state_test tests/core/payment_state_test.cpp)
     gateway_add_test(gateway_router_test tests/core/gateway_router_test.cpp)
+    gateway_add_test(cli_test tests/core/cli_test.cpp)
+    gateway_add_test(operator_api_test tests/core/operator_api_test.cpp)
     gateway_add_test(backend_pool_test tests/core/backend_pool_test.cpp)
     gateway_add_test(gateway_flow_test tests/integration/gateway_flow_test.cpp)
     gateway_add_test(performance_test tests/perf/performance_test.cpp)

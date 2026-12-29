@@ -5,9 +5,12 @@
 #include "gateway/blockchain/models.h"
 #include "gateway/blockchain/request_signature.h"
 #include "gateway/core/agent_card.h"
+#include "gateway/core/header_policy.h"
+#include "gateway/core/operator_api.h"
 #include "gateway/core/wallet_policy.h"
 #include "gateway/core/x402_adapter.h"
 #include "gateway/monitoring/MetricsCollector.h"
+#include "gateway/version.h"
 
 #include <nlohmann/json.hpp>
 
@@ -35,9 +38,8 @@ bool ownedByGateway(std::string_view name) {
            lowered == "x-agent-reputation" || lowered == "x-agent-network" || lowered == "x-agent-requests";
 }
 
-std::string pathOnly(const std::string& target) {
-    const auto query = target.find('?');
-    return query == std::string::npos ? target : target.substr(0, query);
+GatewayResponse explained(int status, std::string error, std::string hint) {
+    return operatorError(status, std::move(error), std::move(hint));
 }
 
 std::string statusText(PaymentResponse::Status status) {
@@ -176,7 +178,7 @@ GatewayResponse mcpResponse(const Configuration& config, const std::string& wall
     if (method == "initialize") {
         result = {{"protocolVersion", "2024-11-05"},
                   {"capabilities", {{"tools", nlohmann::json::object()}}},
-                  {"serverInfo", {{"name", "SynapseGateway"}, {"version", "0.3.0"}}}};
+                  {"serverInfo", {{"name", "SynapseGateway"}, {"version", gateway::kVersion}}}};
     } else if (method == "tools/list") {
         result = {{"tools", tools}};
     } else if (method == "notifications/initialized") {
@@ -307,7 +309,9 @@ void GatewayRouter::shutdown(std::chrono::seconds drain_timeout) {
 
 GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     if (!accepting_.load()) {
-        return json(503, R"({"error":"gateway is shutting down"})");
+        auto response = explained(503, "gateway is shutting down", "Retry after the process has restarted.");
+        addOperatorHeaders(response, "req-shutdown");
+        return response;
     }
     InFlightGuard guard(in_flight_);
     const auto started = now();
@@ -336,10 +340,38 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
             } catch (const std::exception&) {
             }
         }
+        std::string echoed = request_id;
+        if (const auto incoming = headerValue(request.headers, "X-Request-Id")) {
+            const std::string sanitized = sanitizeHeaderValue(*incoming);
+            if (!sanitized.empty()) {
+                echoed = sanitized;
+            }
+        }
+        addOperatorHeaders(response, echoed);
         return response;
     };
 
     const auto config = configuration();
+    auto snapshot = [&]() {
+        OperatorSnapshot view;
+        view.config = config.get();
+        view.payment_wallet = blockchain_->paymentWallet();
+        view.accepting = accepting_.load();
+        view.in_flight = in_flight_.load();
+        view.uptime_seconds = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::seconds>(
+                                                            std::chrono::system_clock::now() - started_at_)
+                                                            .count());
+        view.network_healthy = [this](Network network) { return blockchain_->isNetworkHealthy(network); };
+        view.preferred_network = blockchain_->selectOptimalNetwork();
+        return view;
+    };
+
+    if (request.method == "OPTIONS") {
+        return finish(corsPreflight(), "", 0.0, 0.0);
+    }
+    if (request.method == "GET" && (path == "/" || path == "/v1/status" || path == "/v1/quote" || path == "/openapi.json")) {
+        return finish(handleOperatorRequest(snapshot(), request), "", 0.0, 0.0);
+    }
     if (request.method == "GET" && path == "/.well-known/agent-card.json") {
         return finish(json(200, buildAgentCard(*config, blockchain_->paymentWallet()).dump()), "", 0.0, 0.0);
     }
@@ -360,14 +392,19 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     if (path == "/v1/auth") {
         const auto rewritten = requestFromEdge(request);
         if (!rewritten) {
-            return finish(json(400, R"({"error":"X-Original-URI and X-Original-Method are required"})"), "", 0.0, 0.0);
+            return finish(explained(400, "X-Original-URI and X-Original-Method are required",
+                                    "Send the original method and URI from nginx, Traefik, or Envoy. See GET /openapi.json."),
+                          "", 0.0, 0.0);
         }
         return handle(*rewritten);
     }
 
     if (!hasAgentSignature(request.headers)) {
         gateway::monitoring::Logger::logSecurityEvent("missing_signature", "", "agent signature header is absent");
-        return finish(json(401, R"({"error":"missing or invalid request signature"})"), "", 0.0, 0.0);
+        return finish(explained(401, "missing or invalid request signature",
+                                "Open GET / for the public URLs. Protected paths need X-Agent-Signature "
+                                "(EIP-712, domain AgentGateway version 1) and X-Agent-Wallet."),
+                      "", 0.0, 0.0);
     }
 
     WalletSource wallet_source;
@@ -377,7 +414,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     const auto wallet = IdentityVerifier::extractWalletAddress(wallet_source);
     if (!wallet) {
         gateway::monitoring::Logger::logSecurityEvent("missing_wallet", "", "wallet address header is absent");
-        return finish(json(401, R"({"error":"missing wallet address"})"), "", 0.0, 0.0);
+        return finish(explained(401, "missing wallet address",
+                                "Send X-Agent-Wallet as 0x followed by 40 hex digits."),
+                      "", 0.0, 0.0);
     }
 
     gateway::blockchain::AgentRequest signed_request;
@@ -392,13 +431,17 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         const auto quote = payment_->findQuote(signed_request.quote_reference);
         if (!quote) {
             gateway::monitoring::Logger::logSecurityEvent("invalid_signature", *wallet, "quote reference was not issued");
-            return finish(json(401, R"({"error":"missing or invalid request signature"})"), *wallet, 0.0, 0.0);
+            return finish(explained(401, "missing or invalid request signature",
+                                    "X-Payment-Reference must be the transaction_reference from the HTTP 402 quote."),
+                          *wallet, 0.0, 0.0);
         }
         signed_request.expiry_unix = quote->expires_at_unix;
         try {
             signature_network = NetworkFromString(quote->network);
         } catch (const std::exception&) {
-            return finish(json(401, R"({"error":"missing or invalid request signature"})"), *wallet, 0.0, 0.0);
+            return finish(explained(401, "missing or invalid request signature",
+                                    "The quote network is not recognized. Request a new HTTP 402 quote."),
+                          *wallet, 0.0, 0.0);
         }
     }
     signed_request.chain_id = gateway::blockchain::chainIdOf(signature_network);
@@ -412,17 +455,22 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
                                                             signature_network);
     if (!eoa_match && !contract_match) {
         gateway::monitoring::Logger::logSecurityEvent("invalid_signature", *wallet, "request signature does not recover the wallet");
-        return finish(json(401, R"({"error":"missing or invalid request signature"})"), *wallet, 0.0, 0.0);
+        return finish(explained(401, "missing or invalid request signature",
+                                "Sign method, path, body hash, wallet, quote reference, and expiry with the agent key. "
+                                "The first unpaid call uses an empty reference and expiry 0."),
+                      *wallet, 0.0, 0.0);
     }
     if (walletListed(config->wallet_policy.denylist, *wallet)) {
         gateway::monitoring::Logger::logSecurityEvent("denied_wallet", *wallet, "wallet is on the denylist");
-        return finish(json(403, R"({"error":"wallet is denied"})"), *wallet, 0.0, 0.0);
+        return finish(explained(403, "wallet is denied", "This wallet is on wallet_policy.denylist."), *wallet, 0.0, 0.0);
     }
 
     if (request.method == "POST" && path == "/v1/refunds") {
         const nlohmann::json body = nlohmann::json::parse(request.body, nullptr, false);
         if (!body.is_object() || !body.contains("tx_hash") || !body.contains("wallet_address")) {
-            return finish(json(400, R"({"error":"tx_hash and wallet_address are required"})"), *wallet, 0.0, 0.0);
+            return finish(explained(400, "tx_hash and wallet_address are required",
+                                    "POST JSON {\"tx_hash\":\"0x...\",\"wallet_address\":\"0x...\",\"gas_fee_usdc\":0.0001}."),
+                          *wallet, 0.0, 0.0);
         }
         const double gas_fee = body.value("gas_fee_usdc", 0.0);
         const std::string tx_hash = body.value("tx_hash", "");
@@ -442,7 +490,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     if (request.method == "POST" && path == "/v1/credits") {
         const nlohmann::json body = nlohmann::json::parse(request.body, nullptr, false);
         if (!body.is_object() || !body.contains("tx_hash")) {
-            return finish(json(400, R"({"error":"tx_hash is required"})"), *wallet, 0.0, 0.0);
+            return finish(explained(400, "tx_hash is required",
+                                    "POST JSON {\"tx_hash\":\"0x...\"} after a finalized stablecoin transfer to the collection wallet."),
+                          *wallet, 0.0, 0.0);
         }
         const auto credited = payment_->creditDeposit(*wallet, body.value("tx_hash", ""));
         if (credited.status != PaymentResponse::Status::VERIFIED) {
@@ -458,7 +508,7 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     if (!rate_limiter_.checkLimit(*wallet, endpoint.rate_limit_per_minute, current)) {
         const auto retry = rate_limiter_.retryAfter(*wallet, current);
         gateway::monitoring::Logger::logSecurityEvent("rate_limited", *wallet, "sliding window exceeded");
-        auto response = json(429, R"({"error":"too many requests"})");
+        auto response = explained(429, "too many requests", "Wait for Retry-After seconds, then retry.");
         response.headers.push_back(HttpHeader{"Retry-After", std::to_string(retry.count())});
         return finish(std::move(response), *wallet, endpoint.price_usdc, 0.0);
     }
@@ -479,7 +529,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
 
     if (!endpoint.allowlist.empty() && !walletListed(endpoint.allowlist, *wallet)) {
         gateway::monitoring::Logger::logSecurityEvent("allowlist", *wallet, "wallet is not on the endpoint allowlist");
-        return finish(json(403, R"({"error":"wallet is not on the endpoint allowlist"})"), *wallet, endpoint.price_usdc, 0.0);
+        return finish(explained(403, "wallet is not on the endpoint allowlist",
+                                "This route accepts only the wallets listed in allowlist."),
+                      *wallet, endpoint.price_usdc, 0.0);
     }
     {
         FilterContext context;
@@ -587,7 +639,8 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     if (identity.status != IdentityVerificationResult::Status::VERIFIED || !identity.identity_data) {
         gateway::monitoring::Logger::logSecurityEvent("identity_rejected", *wallet, identity.message);
         return denyAfterPresentedPayment(
-            json(403, nlohmann::json{{"error", "identity verification failed"}, {"detail", identity.message}}.dump()),
+            operatorError(403, "identity verification failed",
+                          "The wallet needs an ERC-8004 identity NFT on the configured registry. " + identity.message),
             "identity_verification_failed", 0.0);
     }
     const auto unix_now = static_cast<std::uint64_t>(
@@ -595,7 +648,8 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     if (!nftMeetsMinimumAge(identity.identity_data->registration_timestamp, config->wallet_policy.minimum_nft_age_seconds,
                             unix_now)) {
         gateway::monitoring::Logger::logSecurityEvent("identity_rejected", *wallet, "identity NFT is newer than the minimum age");
-        return denyAfterPresentedPayment(json(403, R"({"error":"identity NFT is newer than the minimum age"})"),
+        return denyAfterPresentedPayment(explained(403, "identity NFT is newer than the minimum age",
+                                                   "Wait until the NFT is older than wallet_policy.minimum_nft_age_seconds."),
                                          "identity_nft_too_new", 0.0);
     }
 
@@ -605,7 +659,8 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
     if (reputation.status != ReputationCheckResult::Status::APPROVED) {
         gateway::monitoring::Logger::logSecurityEvent("reputation_rejected", *wallet, reputation.message);
         return denyAfterPresentedPayment(
-            json(403, nlohmann::json{{"error", "reputation check failed"}, {"detail", reputation.message}}.dump()),
+            operatorError(403, "reputation check failed",
+                          "The ERC-8004 score is below trust_threshold for this route. " + reputation.message),
             "reputation_check_failed", reputation.composite_trust_score);
     }
     {
@@ -749,8 +804,9 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         if (metrics_) {
             metrics_->recordError("backend_connection");
         }
-        return finish(json(502, R"({"error":"backend connection failed"})"), *wallet, endpoint.price_usdc,
-                      reputation.composite_trust_score);
+        return finish(explained(502, "backend connection failed",
+                                "Start the backend at the route backend_url, or fix TARGET_API_URL."),
+                      *wallet, endpoint.price_usdc, reputation.composite_trust_score);
     }
     if (backend.kind == ForwardResult::Kind::Timeout) {
         if (debited) {
@@ -761,8 +817,8 @@ GatewayResponse GatewayRouter::handle(const ForwardRequest& request) {
         if (metrics_) {
             metrics_->recordError("backend_timeout");
         }
-        return finish(json(504, R"({"error":"backend timeout"})"), *wallet, endpoint.price_usdc,
-                      reputation.composite_trust_score);
+        return finish(explained(504, "backend timeout", "The backend did not answer within 30 seconds."), *wallet,
+                      endpoint.price_usdc, reputation.composite_trust_score);
     }
 
     GatewayResponse response;

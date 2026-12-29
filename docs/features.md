@@ -1,4 +1,4 @@
-# SynapseGateway 0.3.0
+# SynapseGateway 0.3.1
 
 SynapseGateway is a C++20 reverse proxy for APIs called by autonomous agents. It checks an ERC-8004 identity and reputation, answers HTTP 402 until the agent pays with a configured stablecoin, then forwards the call to an existing backend. It is not a general-purpose API gateway. Kong, Envoy, and Tyk remain the right tools for routing, plugins, and a fleet of upstreams. This process is the payment and identity decision in front of one backend per route.
 
@@ -22,7 +22,7 @@ On startup the process derives the collection address with CREATE2 from `payment
 
 ## Request path
 
-`GET /health`, `GET /.well-known/agent-card.json`, `GET /mcp`, and `POST /mcp` do not require a signature. Health returns 200 only when every enabled network is healthy, otherwise 503 with a per-network detail. `GET` or `POST /v1/auth` reads the original method and URI from the edge-proxy headers and then follows the list below. That path never calls the backend.
+`GET /`, `GET /health`, `GET /v1/status`, `GET /v1/quote`, `GET /openapi.json`, `GET /.well-known/agent-card.json`, `GET /mcp`, and `POST /mcp` do not require a signature. `GET /` is the operator landing page. `GET /v1/quote?path=` reports the matched route price without issuing a payment reference. Health returns 200 only when every enabled network is healthy, otherwise 503 with a per-network detail. `GET` or `POST /v1/auth` reads the original method and URI from the edge-proxy headers and then follows the list below. That path never calls the backend. Error bodies keep `error` and add `hint`. Responses carry `X-Request-Id`.
 
 Every protected request follows this order.
 

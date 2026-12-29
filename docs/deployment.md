@@ -1,6 +1,6 @@
 # Deployment
 
-SynapseGateway 0.3.0 is C++20 and builds with CMake and vcpkg on Windows, Linux, and macOS. The process listens on the configured HTTP port and exposes Prometheus on the monitoring port. The sources are GPL-3.0-only.
+SynapseGateway 0.3.1 is C++20 and builds with CMake and vcpkg on Windows, Linux, and macOS. The process listens on the configured HTTP port and exposes Prometheus on the monitoring port. The sources are GPL-3.0-only.
 
 ## Build
 
@@ -23,7 +23,9 @@ ctest --test-dir build/windows-msvc -C Debug --output-on-failure
 The binary is `SynapseGateway`. It loads a TOML file, default `config/gateway.dev.toml`:
 
 ```bash
+./SynapseGateway --help
 ./SynapseGateway check config/gateway.example.toml
+./SynapseGateway routes config/gateway.example.toml
 ./SynapseGateway config/gateway.example.toml
 ```
 
